@@ -37,13 +37,15 @@ const wacht = async (kijk) => { for (let i = 0; ; i++) try { return kijk(); } ca
 test('weekoverzicht: doelen een plek geven, de week plannen en terugzetten', { skip: zonder, timeout: 60000 }, async (t) => {
   const g = gevuld(), { p, fouten, foto, knop, tab, tekst } = await openApp(t, g, '2027-01-04T08:00:00+01:00'), dagen = () => Object.fromEntries(Object.entries(g.api('laadDagen', ['04', '05', '06', '07', '08', '09', '10'].map((d) => '2027-01-' + d))).filter(([, d]) => d.plan).map(([d, x]) => [d.slice(8), x.plan.blokken.map((b) => b.activiteitId).sort().join()]));
   await knop('Week', { exact: true }).click(); await p.getByText('4 t/m 10 januari').waitFor(); await p.getByText('Plan deze 5 dagen').waitFor(); await foto('40-week', true);
-  let r = await tekst(); assert.match(r, /Nog geen route/); assert.match(r, /Zaterdag past het best/); assert.match(r, /Tikkie, Tokkie en Peppy|Peppy, Tikkie en Tokkie|Tokkie, Tikkie en Peppy/); assert.deepEqual(dagen(), {});
+  let r = await tekst(); assert.match(r, /Nog geen route/); assert.doesNotMatch(r, /past het best|Zet op/); assert.match(r, /Tikkie, Tokkie en Peppy|Peppy, Tikkie en Tokkie|Tokkie, Tikkie en Peppy/); assert.deepEqual(dagen(), {});
   // Zelf een dag kiezen, en terugzetten
-  await p.getByLabel('Andere dag voor Sporten').selectOption({ label: 'Vrijdag' }); await p.getByText('Sporten staat op vrijdag.').waitFor(); assert.match(await tekst(), /Nog 1 keer deze week/); await wacht(() => assert.deepEqual(dagen(), { '08': 'groep,sporten' }));
+  await p.getByLabel('Kies een dag voor Sporten').selectOption({ label: 'Vrijdag' }); await p.getByText('Sporten staat op vrijdag.').waitFor(); assert.match(await tekst(), /Nog 1 keer deze week/); await wacht(() => assert.deepEqual(dagen(), { '08': 'groep,sporten' }));
   await knop('Zet terug').click(); await wacht(() => assert.deepEqual(dagen(), {})); assert.match(await tekst(), /Nog 2 keer deze week/);
-  // De hele week
-  await knop('Plan deze 5 dagen').click(); await p.getByText(/dagen gepland/).waitFor(); await wacht(() => assert.equal(Object.values(dagen()).join().split('sporten').length - 1, 2)); const w = dagen(), alles = Object.values(w).join();
-  assert.equal(alles.split('paardrijden').length - 1, 1); for (const d of ['04', '05', '06', '07', '08']) assert.match(w[d], /groep/); r = await tekst(); assert.doesNotMatch(r, /Nog geen route/); assert.match(r, /Staat gepland/); await foto('41-gepland', true);
+  // Alleen op verzoek een voorstel, en alleen voor wat ze vraagt
+  await knop('Welke dag past voor Paardrijden?').click(); r = await tekst(); assert.equal(r.split('past het best').length - 1, 1); await foto('42-advies'); await knop('Zet op zaterdag').click(); await wacht(() => assert.deepEqual(dagen(), { '09': 'paardrijden' })); assert.doesNotMatch(await tekst(), /past het best/);
+  // De hele week: alleen de honden, geen doelen die ze niet zelf gekozen heeft
+  await knop('Plan deze 5 dagen').click(); await p.getByText(/dagen gepland/).waitFor(); await wacht(() => assert.equal(Object.keys(dagen()).length, 6)); const w = dagen(), alles = Object.values(w).join();
+  assert.equal(alles.split('paardrijden').length - 1, 1); assert.doesNotMatch(alles, /sporten/); for (const d of ['04', '05', '06', '07', '08']) assert.match(w[d], /groep/); r = await tekst(); assert.doesNotMatch(r, /Nog geen route/); assert.match(r, /Staat gepland/); await foto('41-gepland', true);
   await tab('Beheer'); await tab('Plannen'); await knop('Week', { exact: true }).click(); await p.locator('.weekdag').nth(3).click(); await p.getByText(/^Klaar om/).waitFor(); await p.waitForFunction(() => !/rijden\*/.test(document.body.innerText));
   // Andere weken: de vorige is leeg, en opnieuw openen laat alles staan
   await tab('Plannen'); await knop('Week', { exact: true }).click(); await knop('Vorige week').click(); await p.getByText('28 december t/m 3 januari').waitFor(); await p.getByText('Nog niets gepland').waitFor(); assert.equal(await p.getByText('Plan deze').count(), 0);

@@ -643,7 +643,7 @@ const namen = (lijst) => lijst.length < 2 ? lijst.join('') : lijst.slice(0, -1).
 const vandaag = () => L.naarDatum(new Date());
 
 // ---------- Staat ----------
-const S = { tab: 'plannen', datum: vandaag(), maand: vandaag().slice(0, 7), alles: null, dagen: {}, maandData: null, momenten: [], keuzes: {}, concept: {}, plekken: {}, benen: {}, schetsen: {}, reisFout: '', blad: null };
+const S = { tab: 'plannen', datum: vandaag(), maand: vandaag().slice(0, 7), alles: null, dagen: {}, maandData: null, momenten: [], keuzes: {}, concept: {}, plekken: {}, benen: {}, schetsen: {}, advies: {}, reisFout: '', blad: null };
 const dag = () => S.dagen[S.datum];
 const ctx = (datum = S.datum) => L.maakCtx(S.alles, datum, S.plekken, S.benen);
 const inst = () => S.alles.instellingen;
@@ -828,18 +828,18 @@ const schermen = {
     if (S.weekKlaar !== week || weekDagen().some((d) => !S.dagen[d])) return h`${kop(L.weekTekst(week), 'Even laden…', knoppen)}<main>${dagWeek()}<p class="laden">Even laden…</p></main>`;
     const dagen = weekDagen().map(weekDag), som = (v) => dagen.reduce((s, d) => s + d[v], 0), hoogste = Math.max(240, ...dagen.map((d) => d.vol)), later = dagen.at(-1).datum >= vandaag(), druk = dagen.map((d) => ({ ...d }));
     const tips = later ? doelActs(week).map((a) => {
-      // Een advies telt mee als drukte voor het volgende doel, anders krijgt alles dezelfde dag.
-      const v = doelVoorstel(a, druk), d = v.keus && druk.find((x) => x.datum === v.keus.datum); if (d) { d.vol += a.minuten; v.keus = dagen.find((x) => x.datum === d.datum); }
+      // Een dag wordt pas voorgesteld als ze erom vraagt, en telt dan mee als drukte voor het volgende doel.
+      const v = doelVoorstel(a, druk), d = v.keus && S.advies[a.id] === week && druk.find((x) => x.datum === v.keus.datum); if (d) { d.vol += a.minuten; v.keus = dagen.find((x) => x.datum === d.datum); }
       return v;
     }) : [], teDoen = dagen.filter((d) => !d.gepland && d.plan.blokken.length && kanNog(d.datum));
     const tip = ({ a, st, vast, keus }) => {
-      let advies = '';
-      if (keus) { const p = metActiviteit(a, keus.datum), eind = L.tijd(L.tijdlijn(ctx(keus.datum), p.blokken, p.start).einde); advies = `${hoofdletter(L.dagNaam(keus.datum))} past het best${keus.vol ? `, dan ben je rond ${eind} klaar` : ', dan heb je verder niets'}.`; }
-      else if (vast.length) advies = `Staat al op ${namen(vast.map((d) => L.dagNaam(d.datum)))}. Maak daar nog een route voor.`;
+      const gevraagd = keus && S.advies[a.id] === week; let advies = '';
+      if (gevraagd) { const p = metActiviteit(a, keus.datum), eind = L.tijd(L.tijdlijn(ctx(keus.datum), p.blokken, p.start).einde); advies = `${hoofdletter(L.dagNaam(keus.datum))} past het best${keus.vol ? `, dan ben je rond ${eind} klaar` : ', dan heb je verder niets'}.`; }
+      else if (vast.length && !keus) advies = `Staat al op ${namen(vast.map((d) => L.dagNaam(d.datum)))}, je vaste dag.`;
       return h`<div class="tip"><div class="kop" style="align-items:center"><div><b>${a.naam}</b><small class="uitleg" style="display:block">${doelTekst(a, st, week)}</small></div>${harten(st)}</div>
         ${advies && h`<p style="margin:8px 0 0;font-size:15px">${advies}</p>`}
-        ${keus && h`<div class="rijtje" style="margin-top:8px"><button type="button" class="knop bal" id="zet-${a.id}" data-a="zet-op" data-id="${a.id}" data-datum="${keus.datum}">Zet op ${L.dagNaam(keus.datum)}</button>
-          <select data-c="zet-op" data-id="${a.id}" aria-label="Andere dag voor ${a.naam}" style="flex:1;width:auto"><option value="">Andere dag</option>${dagen.filter((d) => d.datum >= vandaag() && d !== keus && d.datum !== keus.datum).map((d) => h`<option value="${d.datum}">${hoofdletter(L.dagNaam(d.datum))}</option>`)}</select></div>`}</div>`;
+        ${keus && h`<div class="rijtje" style="margin-top:8px">${gevraagd ? h`<button type="button" class="knop bal" id="zet-${a.id}" data-a="zet-op" data-id="${a.id}" data-datum="${keus.datum}">Zet op ${L.dagNaam(keus.datum)}</button>` : h`<button type="button" class="knop" id="advies-${a.id}" data-a="advies" data-id="${a.id}" aria-label="Welke dag past voor ${a.naam}?">Welke dag past?</button>`}
+          <select data-c="zet-op" data-id="${a.id}" aria-label="Kies een dag voor ${a.naam}" style="flex:1;width:auto"><option value="">${gevraagd ? 'Andere dag' : 'Kies een dag'}</option>${dagen.filter((d) => d.datum >= vandaag() && !(gevraagd && d.datum === keus.datum)).map((d) => h`<option value="${d.datum}">${hoofdletter(L.dagNaam(d.datum))}</option>`)}</select></div>`}</div>`;
     };
     const rij = (d) => {
       const leeg = !d.plan.blokken.length, wat = d.honden.length > 5 ? `${d.honden.length} honden in ${d.rondes} ${d.rondes === 1 ? 'ronde' : 'rondes'}` : namen(d.honden), eigen = namen([...new Set(d.prive.map((b) => b.naam))]);
@@ -851,7 +851,7 @@ const schermen = {
     };
     return h`${kop(L.weekTekst(week), som('vol') ? `${L.duur(som('werk'))} werk${som('eigen') ? ` en ${L.duur(som('eigen'))} voor jezelf` : ''}` : 'Nog niets gepland', knoppen)}<main>${dagWeek()}
       ${tips.length > 0 && h`<section class="vak"><h2 style="margin-bottom:10px">${week === L.maandag(vandaag()) ? 'Jouw week' : 'Jouw doelen'}</h2>${tips.map(tip)}</section>`}
-      ${teDoen.length > 0 && h`<div><button type="button" class="groot" id="plan-week" data-a="plan-week">${ic('vink')}${teDoen.length === 1 ? `Plan ook ${L.dagNaam(teDoen[0].datum)}` : `Plan deze ${teDoen.length} dagen`}</button><p class="uitleg" style="margin-top:8px">Maakt een route voor elke dag met vaste honden${tips.some((t) => t.keus) && ' en geeft je doelen een plek op de rustigste dagen'}. Je kunt daarna alles nog aanpassen.</p></div>`}
+      ${teDoen.length > 0 && h`<div><button type="button" class="groot" id="plan-week" data-a="plan-week">${ic('vink')}${teDoen.length === 1 ? `Plan ook ${L.dagNaam(teDoen[0].datum)}` : `Plan deze ${teDoen.length} dagen`}</button><p class="uitleg" style="margin-top:8px">Maakt een route voor elke dag met vaste honden. Je kunt daarna alles nog aanpassen.</p></div>`}
       <section><div class="legenda" style="margin-bottom:10px"><span><i class="werk"></i>Werk en rijden</span><span><i class="eigen"></i>Voor jezelf</span></div>${dagen.map(rij)}</section></main>`;
   },
 
@@ -1130,13 +1130,11 @@ const acties = {
   dag: (d) => kiesDatum(L.plusDagen(S.datum, Number(d.n))),
   week: (d) => kiesDatum(L.plusDagen(S.datum, Number(d.n))),
   'open-dag'(d) { S.tab = S.dagen[d.datum].plan?.blokken.length ? 'route' : 'plannen'; scrollTo(0, 0); kiesDatum(d.datum); },
-  'zet-op'(d) { const a = act(d.id); metTerug(() => { S.dagen[d.datum].plan = metActiviteit(a, d.datum); }, `${a.naam} staat op ${L.dagNaam(d.datum)}.`, [d.datum]); },
+  advies(d) { S.advies[d.id] = L.maandag(S.datum); teken(); },
+  'zet-op'(d) { const a = act(d.id); delete S.advies[a.id]; metTerug(() => { S.dagen[d.datum].plan = metActiviteit(a, d.datum); }, `${a.naam} staat op ${L.dagNaam(d.datum)}.`, [d.datum]); },
   'plan-week'() {
     const datums = weekDagen().filter(kanNog), nieuw = datums.filter((d) => !S.dagen[d].plan && schets(d).blokken.length);
-    metTerug(() => {
-      for (const d of nieuw) S.dagen[d].plan = kloon(schets(d));
-      for (const a of doelActs(L.maandag(S.datum))) for (let v; (v = doelVoorstel(a, weekDagen().map(weekDag)).keus); ) S.dagen[v.datum].plan = metActiviteit(a, v.datum);
-    }, (n) => `${n === 1 ? 'Er is 1 dag' : `Er zijn ${n} dagen`} gepland.`, datums);
+    metTerug(() => { for (const d of nieuw) S.dagen[d].plan = kloon(schets(d)); }, (n) => `${n === 1 ? 'Er is 1 dag' : `Er zijn ${n} dagen`} gepland.`, datums);
   },
   herschik() {
     const plan = kloon(dag().plan), klaar = plan.blokken.filter((b) => isKlaar(b)), rest = plan.blokken.filter((b) => !isKlaar(b)), laat = (bl) => L.tijdlijn(ctx(), bl, plan.start).laat;
