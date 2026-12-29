@@ -13,9 +13,14 @@ Reken op een kwartier. De app en alle gegevens staan daarna in dat account.
 
 ## 2. Plak de code
 
-1. Je ziet een bestand **Code.gs** met een paar regels. Haal alles weg en plak de hele inhoud van `app/Code.gs`.
+Je hebt twee bestanden nodig. Klik op de naam en daarna rechts boven de code op het icoontje met de twee vierkantjes (**Copy raw file**). Dan staat alles op je klembord.
+
+- [Code.gs](app/Code.gs)
+- [Index.html](app/Index.html)
+
+1. Je ziet een bestand **Code.gs** met een paar regels. Haal alles weg en plak de hele inhoud van [Code.gs](app/Code.gs).
 2. Klik naast **Bestanden** op **+** en kies **HTML**. Noem het bestand precies **Index** (met hoofdletter, zonder .html).
-3. Haal ook daar alles weg en plak de hele inhoud van `app/Index.html`.
+3. Haal ook daar alles weg en plak de hele inhoud van [Index.html](app/Index.html).
 4. Klik op het diskette-icoon om op te slaan.
 
 ## 3. Geef toestemming
