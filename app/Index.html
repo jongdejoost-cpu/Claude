@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dagplanner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--den:#17352d;--den2:#2a4d43;--bal:#dbe64c;--ink:#14211d;--grijs:#51605a;--mist:#f1f4ec;--lijn:#d9dfd3;--rand:#7d8b84;--rood:#96390a;--roodvlak:#fdeadd}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#fff;color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2f7fd6;outline-offset:2px}
+#app{min-height:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column}
+header{background:var(--den);color:#fff;padding:22px 20px 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:26px;line-height:1.1;font-weight:700}
+header p{margin:6px 0 0;font-size:15px;line-height:1.35;color:#d3ded4}
+header .knoppen{display:flex;gap:8px;flex:none}
+header button,header .datum{width:44px;height:44px;border:0;border-radius:22px;background:var(--den2);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;position:relative}
+.datum input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.datum:focus-within{outline:3px solid #fff}
+main{flex:1;padding:18px 20px 24px;display:flex;flex-direction:column;gap:20px}
+h2{margin:0;font-size:17px;line-height:1.3;font-weight:700}
+nav{position:sticky;bottom:0;display:flex;background:#fff;border-top:1px solid var(--lijn);padding:4px 6px 8px}
+nav button{flex:1;min-height:58px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:500;color:var(--grijs)}
+nav button[aria-current]{color:var(--den);font-weight:700}
+svg{flex:none}
+.groot{min-height:54px;width:100%;border:0;border-radius:14px;background:var(--bal);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px}
+.knop{min-height:44px;border:1.5px solid var(--den);border-radius:12px;background:#fff;color:var(--den);font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 14px;text-decoration:none}
+.knop.bal{background:var(--bal);border-color:var(--bal);color:var(--ink)}
+.knop.stil{border-color:transparent;background:none;padding:6px 8px}
+.knop.weg{color:var(--rood);border-color:var(--rood)}
+.rond{width:44px;height:44px;border:0;border-radius:22px;background:var(--mist);color:var(--den);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;text-decoration:none}
+.rond:disabled{opacity:.35;cursor:default}
+.rijtje{display:flex;gap:8px;flex-wrap:wrap}
+.rijtje>.knop{flex:1}
+.uitleg{margin:0;font-size:14px;line-height:1.4;color:var(--grijs)}
+.let{background:var(--roodvlak);color:var(--rood);border-radius:12px;padding:11px 14px;font-size:15px;line-height:1.35;display:flex;gap:10px}
+.let p{margin:0}
+.vak{background:var(--mist);border-radius:16px;padding:14px 16px}
+.vink{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--lijn);padding:6px 0}
+.vink label{flex:1;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.vink b,.regel b{font-weight:600;display:block}
+.vink small,.regel small{font-size:14px;color:var(--grijs);display:block}
+.vink select{width:56%;flex:none;font-size:15px;padding-inline:9px 4px}
+input[type=checkbox]{appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--rand);border-radius:8px;background:#fff;flex:none;cursor:pointer}
+input[type=checkbox]:checked{border-color:var(--den);background:var(--den) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dbe64c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E") center/20px no-repeat}
+input[type=checkbox]:disabled{opacity:.45}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:44px;border:1.5px solid var(--rand);border-radius:11px;background:#fff;padding:8px 11px;font-size:16px}
+textarea{resize:vertical}
+.veld{display:block}
+.veld>span,.veld>label>span{display:block;font-weight:600;font-size:15px;margin-bottom:5px}
+.veld>small,.hulp{display:block;font-size:14px;line-height:1.35;color:var(--grijs);margin-top:5px}
+.twee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips label{position:relative}
+.chips input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.chips span{display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:12px;background:var(--mist);font-weight:600;padding:0 10px}
+.chips input:checked+span{background:var(--den);color:#fff}
+.chips input:focus-visible+span{outline:3px solid #2f7fd6;outline-offset:2px}
+.regel{display:flex;align-items:center;gap:10px;min-height:56px;width:100%;border:0;border-bottom:1px solid var(--lijn);background:none;text-align:left;padding:8px 0}
+.regel>span:first-child{flex:1}
+dialog .vink select{flex:1;width:auto}dialog .vink label>span{width:34%}
+.gebeurt{display:flex;gap:10px}
+.gebeurt time{width:46px;flex:none;padding-top:11px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.gebeurt .doos{flex:1;background:var(--mist);border-radius:12px;padding:4px 6px 4px 12px;min-height:48px;display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.gebeurt .doos>span{flex:1;padding:5px 0;line-height:1.3}
+.gebeurt b{font-weight:600;display:block}
+.gebeurt small{font-size:14px;color:var(--grijs);display:block}
+.gebeurt .rond{background:none}
+.gebeurt.wandeling .doos{background:var(--den);color:#fff}
+.gebeurt.wandeling small{color:#d3ded4}.gebeurt.wandeling .rond{color:#fff}
+.gebeurt.eerst .doos{background:var(--bal)}.gebeurt.eerst small{color:var(--ink)}
+.rijden{display:flex;align-items:center;gap:10px;margin:0 0 6px 70px;font-size:14px;color:var(--grijs);border-left:2px dashed #93a199;padding:2px 0 2px 12px}
+.keuze{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--mist);border-radius:13px;padding:4px}
+.keuze button{min-height:44px;border:0;border-radius:10px;background:none;font-size:15px;font-weight:500;padding:4px}
+.keuze button[aria-pressed=true]{background:var(--den);color:#fff;font-weight:700}
+.vak .keuze{background:#fff}
+.stap{display:flex;align-items:center;justify-content:space-between}
+.stap strong{font-size:36px;line-height:1;display:block;text-align:center}
+.stap .rond{width:52px;height:52px;border-radius:26px;background:#fff}
+.post{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:5px 0;font-size:15px;line-height:1.35}
+.post b:first-child{font-weight:700}
+.post span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.kop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.kop strong{font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+details summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;cursor:pointer;color:var(--den);list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary svg{transition:transform .15s}details[open] summary svg{transform:rotate(90deg)}
+.dagen{margin:0 0 10px;font-size:14px;line-height:1.5}
+.dagen button{border:0;background:none;padding:2px 4px;min-height:32px;color:var(--den);text-decoration:underline;font-size:14px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:600px;max-height:94dvh;border-radius:20px 20px 0 0;color:var(--ink);background:#fff;overflow:auto}
+dialog::backdrop{background:rgba(12,31,26,.55)}
+dialog .binnen{padding:18px 20px 24px;display:flex;flex-direction:column;gap:16px}
+dialog>.kop{align-items:center;position:sticky;top:0;background:#fff;padding:14px 20px;border-bottom:1px solid var(--lijn);z-index:1}
+dialog>.kop h2{font-size:20px}
+#melding{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;width:min(560px,calc(100% - 32px));background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;display:none;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+#melding.aan{display:flex}
+#melding button{border:0;background:var(--bal);color:var(--ink);border-radius:9px;min-height:40px;padding:4px 14px;font-weight:700}
+.laden{padding:60px 20px;text-align:center;color:var(--grijs)}
+.doel{display:flex;align-items:center;gap:12px;padding:8px 0;border:0;background:none;width:100%;text-align:left;min-height:52px}
+.doel+.doel{border-top:1px solid var(--lijn)}
+.doel>span:first-child{flex:1}.doel b{display:block;font-weight:600}.doel small{font-size:14px;color:var(--grijs);display:block}
+.harten{display:flex;gap:3px;color:#c92f5d}
+.feest{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0 4px}
+.feest svg{color:#c92f5d;animation:plop .5s ease-out}
+.feest strong{font-size:24px;line-height:1.15}
+@keyframes plop{from{transform:scale(.3)}60%{transform:scale(1.18)}}
+.medailles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.medailles span{display:flex;align-items:center;gap:6px;background:var(--bal);border-radius:20px;padding:6px 12px 6px 8px;font-size:14px;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p class="laden">De planner wordt geladen…</p></div>
+<dialog id="blad" aria-labelledby="bladtitel"></dialog>
+<div id="melding" role="status"></div>
+
+<script id="logica">
+// Rekenwerk zonder scherm: rondes, volgorde, tijden en bedragen. Getest in test/logica.test.js.
+const L = (() => {
+  const DAGEN = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+  const DAGNAMEN = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+  const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+
+  const getal = (v) => { const n = Number(String(v ?? '').trim().replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+  const euro = (n) => '€ ' + (Math.round(n * 100) / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const opDatum = (d) => new Date(d + 'T12:00:00');
+  const naarDatum = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const plusDagen = (d, n) => { const x = opDatum(d); x.setDate(x.getDate() + n); return naarDatum(x); };
+  const plusMaanden = (m, n) => { const x = opDatum(m + '-01'); x.setMonth(x.getMonth() + n); return naarDatum(x).slice(0, 7); };
+  const dagCode = (d) => DAGEN[opDatum(d).getDay()];
+  const dagNaam = (d) => DAGNAMEN[opDatum(d).getDay()];
+  const datumTekst = (d) => `${dagCode(d)} ${opDatum(d).getDate()} ${MAANDEN[opDatum(d).getMonth()]}`;
+  const maandTekst = (m) => `${MAANDEN[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+  const min = (t) => { const [u, m] = String(t || '0:0').split(':').map(Number); return u * 60 + (m || 0); };
+  const tijd = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m) % 60).padStart(2, '0')}`;
+  const duur = (m) => { const u = Math.floor(m / 60), r = Math.round(m % 60); return u ? (r ? `${u} uur ${r}` : `${u} uur`) : `${r} min`; };
+  const norm = (a) => String(a || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+  function feestdag(datum) {
+    const d = opDatum(datum), j = d.getFullYear();
+    // Paasdatum volgens de methode van Meeus.
+    const a = j % 19, b = Math.floor(j / 100), c = j % 100, e = Math.floor((8 * b + 13) / 25);
+    const h = (19 * a + b - Math.floor(b / 4) - e + 15) % 30, l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451), som = h + l - 7 * m + 114;
+    const pasen = `${j}-${String(Math.floor(som / 31)).padStart(2, '0')}-${String((som % 31) + 1).padStart(2, '0')}`;
+    const koning = dagCode(`${j}-04-27`) === 'zo' ? `${j}-04-26` : `${j}-04-27`;
+    return {
+      [`${j}-01-01`]: 'Nieuwjaarsdag', [pasen]: 'Eerste paasdag', [plusDagen(pasen, 1)]: 'Tweede paasdag', [koning]: 'Koningsdag',
+      [plusDagen(pasen, 39)]: 'Hemelvaartsdag', [plusDagen(pasen, 49)]: 'Eerste pinksterdag', [plusDagen(pasen, 50)]: 'Tweede pinksterdag',
+      [`${j}-12-25`]: 'Eerste kerstdag', [`${j}-12-26`]: 'Tweede kerstdag'
+    }[datum] || '';
+  }
+  const isWeekend = (d) => ['za', 'zo'].includes(dagCode(d));
+  const toeslagDag = (d) => isWeekend(d) || !!feestdag(d);
+
+  /** Alles wat het rekenwerk moet weten, met snelle opzoeklijsten. */
+  function maakCtx(alles, datum, plekken = {}, benen = {}) {
+    const op = (lijst) => Object.fromEntries(lijst.map((x) => [x.id, x])), i = alles.instellingen;
+    return {
+      klanten: op(alles.klanten), honden: op(alles.honden), activiteiten: op(alles.activiteiten), datum, plekken, benen,
+      inst: {
+        thuis: i.thuisadres, start: i.start || '09:00', marge: getal(i.marge), spits: getal(i.spits), stop: getal(i.stopMinuten),
+        max: Math.max(1, getal(i.maxHonden)), extraHond: getal(i.extraHond), extraBijGroep: i.extraBijGroep === 'ja',
+        toeslag: getal(i.toeslag), toeslagPer: i.toeslagPer, kmPrijs: getal(i.kmPrijs)
+      }
+    };
+  }
+
+  // ---------- Reistijd ----------
+  /** Hemelsbreed x 1,35 bij 35 km/u: goed genoeg om een volgorde te kiezen. */
+  function schat(ctx, a, b) {
+    if (!a || !b || norm(a) === norm(b)) return 0;
+    const p = ctx.plekken[a], q = ctx.plekken[b];
+    if (!p || !q) return 600;
+    const rad = Math.PI / 180, x = (q.lng - p.lng) * rad * Math.cos(((p.lat + q.lat) / 2) * rad), y = (q.lat - p.lat) * rad;
+    return 60 + (Math.hypot(x, y) * 6371000 * 1.35) / 9.72;
+  }
+  const bekend = (ctx, a, b) => !a || !b || norm(a) === norm(b) || !!ctx.benen[a + '>' + b];
+  /** Google-tijd plus marge (en in de spits nog wat extra), naar boven op 5 minuten. */
+  function reisMinuten(ctx, a, b, opTijd) {
+    if (!a || !b || norm(a) === norm(b)) return 0;
+    const been = ctx.benen[a + '>' + b], s = been ? been.s : schat(ctx, a, b);
+    const spits = !isWeekend(ctx.datum) && ((opTijd >= 420 && opTijd < 540) || (opTijd >= 960 && opTijd < 1110));
+    const m = (s / 60) * (1 + (ctx.inst.marge + (spits ? ctx.inst.spits : 0)) / 100);
+    return Math.max(5, Math.ceil(m / 5 - 1e-9) * 5);
+  }
+
+  // ---------- Rondes ----------
+  const botsen = (a, b) => a.nietMet.includes(b.id) || b.nietMet.includes(a.id);
+  const adresVan = (ctx, klantId) => ctx.klanten[klantId]?.adres || '';
+  const klantenVan = (ctx, honden) => [...new Set(honden.map((h) => ctx.honden[h]?.klantId).filter(Boolean))];
+
+  /** Verdeelt honden over zo min mogelijk groepen zonder ruzie en binnen het maximum. */
+  function verdeel(honden, max) {
+    const eenheden = [];
+    for (const h of honden) {
+      const huis = eenheden.find((e) => e[0].klantId === h.klantId && e.length < max && e.every((x) => !botsen(x, h)));
+      if (huis) huis.push(h); else eenheden.push([h]);
+    }
+    const last = (e) => honden.filter((x) => e.some((y) => x !== y && botsen(x, y))).length;
+    eenheden.sort((a, b) => last(b) - last(a) || b.length - a.length);
+    const past = (g, e) => g.length + e.length <= max && g.every((x) => e.every((y) => !botsen(x, y)));
+    let stappen = 0;
+    const probeer = (n, groepen, k) => {
+      if (n === eenheden.length) return groepen;
+      if (++stappen > 20000) return null;
+      for (const g of groepen) if (past(g, eenheden[n])) {
+        g.push(...eenheden[n]);
+        if (probeer(n + 1, groepen, k)) return groepen;
+        g.splice(-eenheden[n].length);
+      }
+      if (groepen.length < k) {
+        groepen.push([...eenheden[n]]);
+        if (probeer(n + 1, groepen, k)) return groepen;
+        groepen.pop();
+      }
+      return null;
+    };
+    for (let k = 1; k <= eenheden.length; k++) { stappen = 0; const uit = probeer(0, [], k); if (uit) return uit; }
+    return eenheden;
+  }
+
+  const nieuwId = () => 'b' + Math.random().toString(36).slice(2, 10);
+  const maakRonde = (ctx, act, honden) => {
+    const klanten = klantenVan(ctx, honden);
+    return { id: nieuwId(), type: 'ronde', activiteitId: act.id, naam: act.naam, minuten: act.minuten, plek: act.adres || '', honden, ophalen: klanten, thuis: [...klanten], vast: '' };
+  };
+  const maakPrive = (act) => ({ id: nieuwId(), type: 'prive', activiteitId: act.id, naam: act.naam, minuten: act.minuten, plek: act.adres || '', vast: '' });
+
+  function maakRondes(ctx, keuze) {
+    const rondes = [];
+    for (const act of Object.values(ctx.activiteiten)) {
+      if (act.soort === 'prive') continue;
+      const honden = Object.keys(keuze).filter((id) => keuze[id] === act.id && ctx.honden[id]).map((id) => ctx.honden[id]);
+      const groepen = [];
+      if (act.soort === 'groep') {
+        groepen.push(...honden.filter((h) => h.nietInGroep).map((h) => [h]), ...verdeel(honden.filter((h) => !h.nietInGroep), ctx.inst.max));
+      } else {
+        for (const klant of new Set(honden.map((h) => h.klantId))) groepen.push(...verdeel(honden.filter((h) => h.klantId === klant), ctx.inst.max));
+      }
+      for (const g of groepen) if (g.length) rondes.push(maakRonde(ctx, act, g.map((h) => h.id)));
+    }
+    return rondes;
+  }
+
+  function waarschuwingen(ctx, blok) {
+    if (blok.type !== 'ronde') return [];
+    const honden = blok.honden.map((id) => ctx.honden[id]).filter(Boolean), uit = [];
+    honden.forEach((a, i) => honden.slice(i + 1).forEach((b) => { if (botsen(a, b)) uit.push(`${a.naam} en ${b.naam} kunnen niet samen.`); }));
+    if (honden.length > ctx.inst.max) uit.push(`${honden.length} honden, en je maximum is ${ctx.inst.max}.`);
+    if (honden.length > 1) honden.filter((h) => h.nietInGroep).forEach((h) => uit.push(`${h.naam} mag nu niet mee in een groep.`));
+    return uit;
+  }
+
+  // ---------- Volgorde ----------
+  function* volgordes(rij) {
+    if (rij.length < 2) { yield rij; return; }
+    for (let i = 0; i < rij.length; i++) for (const rest of volgordes([...rij.slice(0, i), ...rij.slice(i + 1)])) yield [rij[i], ...rest];
+  }
+  function dichtstbij(rij, start, d) {
+    const over = [...rij], uit = []; let hier = start;
+    while (over.length) {
+      let b = 0; over.forEach((x, i) => { if (d(hier, x) < d(hier, over[b])) b = i; });
+      hier = over.splice(b, 1)[0]; uit.push(hier);
+    }
+    return uit;
+  }
+
+  /** Beste ophaal- en thuisbrengvolgorde, per mogelijke eerste en laatste stop. */
+  function opties(ctx, blok) {
+    if (blok.type !== 'ronde') { const p = [{ adres: blok.plek || ctx.inst.thuis, kosten: 0 }]; return { heen: p, terug: p }; }
+    const klanten = klantenVan(ctx, blok.honden), d = (a, b) => schat(ctx, a === null ? blok.plek : adresVan(ctx, a), b === null ? blok.plek : adresVan(ctx, b));
+    const eerst = new Set(blok.honden.filter((h) => ctx.honden[h]?.eerstNaarHuis).map((h) => ctx.honden[h].klantId));
+    const lengte = (r) => r.slice(1).reduce((s, x, i) => s + d(r[i], x), 0);
+    const mag = (r) => { let gewoon = false; for (const k of r) { if (!eerst.has(k)) gewoon = true; else if (gewoon) return false; } return true; };
+    const kandidaten = klanten.length <= 6 ? [...volgordes(klanten)]
+      : klanten.map((k) => [k, ...dichtstbij(klanten.filter((x) => x !== k), k, d)]);
+    const beste = (lijst, kosten, plek) => {
+      const per = new Map();
+      for (const r of lijst) { const k = kosten(r), s = r[plek === 0 ? 0 : r.length - 1]; if (!per.has(s) || k < per.get(s).kosten) per.set(s, { adres: adresVan(ctx, s), kosten: k, volgorde: r }); }
+      return [...per.values()];
+    };
+    let terug = kandidaten.filter(mag);
+    if (!terug.length) terug = kandidaten.map((r) => [...r.filter((k) => eerst.has(k)), ...r.filter((k) => !eerst.has(k))]);
+    return { heen: beste(kandidaten, (r) => lengte([...r, null]), 0), terug: beste(terug, (r) => lengte([null, ...r]), 1) };
+  }
+  function overgang(ctx, van, naar) {
+    let b = null;
+    for (const u of van) for (const i of naar) { const k = u.kosten + schat(ctx, u.adres, i.adres) + i.kosten; if (!b || k < b.kosten) b = { kosten: k, uit: u, in: i }; }
+    return b;
+  }
+
+  /** Zet de blokken in de volgorde die het eerst klaar is; een vaste tijd weegt het zwaarst. */
+  function besteVolgorde(ctx, blokken, startTijd, startAdres) {
+    const o = new Map(blokken.map((b) => [b, opties(ctx, b)]));
+    const begin = [{ adres: startAdres || ctx.inst.thuis, kosten: 0 }], eind = [{ adres: ctx.inst.thuis, kosten: 0 }], memo = new Map();
+    const stap = (a, b) => {
+      const s = (a ? a.id : '') + '>' + (b ? b.id : '');
+      if (!memo.has(s)) memo.set(s, overgang(ctx, a ? o.get(a).terug : begin, b ? o.get(b).heen : eind));
+      return memo.get(s);
+    };
+    const werk = (b) => b.minuten + (b.type === 'ronde' ? 2 * klantenVan(ctx, b.honden).length * ctx.inst.stop : 0);
+    const kosten = (rij) => {
+      let t = startTijd, laat = 0, reis = 0, vorig = null;
+      for (const b of rij) {
+        const r = stap(vorig, b).kosten / 60; t += r; reis += r;
+        if (b.vast) { laat += Math.max(0, t - min(b.vast)); t = Math.max(t, min(b.vast)); }
+        t += werk(b); vorig = b;
+      }
+      const r = stap(vorig, null).kosten / 60;
+      return t + r + 100 * laat + 0.5 * (reis + r);
+    };
+    let beste = blokken;
+    if (blokken.length <= 7) {
+      let laagst = Infinity;
+      for (const rij of volgordes(blokken)) { const k = kosten(rij); if (k < laagst - 1e-6) { laagst = k; beste = rij; } }
+    } else {
+      beste = [];
+      for (const b of blokken) {
+        let keus = null, laagst = Infinity;
+        for (let i = 0; i <= beste.length; i++) { const r = [...beste.slice(0, i), b, ...beste.slice(i)], k = kosten(r); if (k < laagst) { laagst = k; keus = r; } }
+        beste = keus;
+      }
+    }
+    beste.forEach((b, i) => {
+      if (b.type !== 'ronde') return;
+      b.ophalen = [...stap(beste[i - 1] || null, b).in.volgorde];
+      b.thuis = [...stap(b, beste[i + 1] || null).uit.volgorde];
+    });
+    return beste;
+  }
+
+  /** Nieuw voorstel. Blokken die al afgevinkt zijn blijven vooraan staan zoals ze waren. */
+  function maakVoorstel(ctx, keuze, klaar, start) {
+    const prive = keuze.prive.map((id) => ctx.activiteiten[id]).filter(Boolean).map(maakPrive);
+    for (const p of prive) if (keuze.vast?.[p.activiteitId]) p.vast = keuze.vast[p.activiteitId];
+    const nieuw = [...maakRondes(ctx, keuze.honden), ...prive];
+    const voor = klaar.length ? tijdlijn(ctx, klaar, start, false) : null;
+    return [...klaar, ...besteVolgorde(ctx, nieuw, voor ? voor.einde : min(start), voor ? voor.hier : '')];
+  }
+
+  /** Na een wijziging in één ronde: alleen die ronde opnieuw ordenen, de rest blijft staan. */
+  function herorden(ctx, blokken, blok) {
+    if (!blok.honden.length) { blok.ophalen = []; blok.thuis = []; return; }
+    const i = blokken.indexOf(blok), rand = (b, laatste) => {
+      if (!b) return [{ adres: ctx.inst.thuis, kosten: 0 }];
+      const k = b.type === 'ronde' ? adresVan(ctx, laatste ? b.thuis[b.thuis.length - 1] : b.ophalen[0]) : b.plek || ctx.inst.thuis;
+      return [{ adres: k, kosten: 0 }];
+    };
+    const o = opties(ctx, blok);
+    blok.ophalen = [...overgang(ctx, rand(blokken[i - 1], true), o.heen).in.volgorde];
+    blok.thuis = [...overgang(ctx, o.terug, rand(blokken[i + 1], false)).uit.volgorde];
+  }
+
+  // ---------- Tijdlijn ----------
+  function tijdlijn(ctx, blokken, start, naarHuis = true) {
+    let t = min(start), hier = ctx.inst.thuis, rijden = 0; const rijen = [], begin = t;
+    const rij = (naar, blokId, vooraf) => {
+      if (!naar) return;
+      const m = vooraf ?? reisMinuten(ctx, hier, naar, t);
+      if (m) { rijen.push({ soort: 'rijden', tijd: t, min: m, van: hier, naar, blokId, geschat: !bekend(ctx, hier, naar) }); t += m; rijden += m; }
+      hier = naar;
+    };
+    for (const b of blokken) {
+      const eerste = b.type === 'ronde' ? adresVan(ctx, b.ophalen[0]) : b.plek;
+      let vooraf, teLaat = 0;
+      if (b.vast) {
+        const vast = min(b.vast);
+        vooraf = eerste ? reisMinuten(ctx, hier, eerste, Math.max(t, vast - 15)) : 0;
+        if (t + vooraf < vast) { rijen.push({ soort: 'vrij', tijd: t, min: vast - vooraf - t, blokId: b.id }); t = vast - vooraf; }
+        teLaat = Math.max(0, t + vooraf - vast);
+      }
+      rij(eerste, b.id, vooraf);
+      if (b.type === 'prive') { rijen.push({ soort: 'prive', tijd: t, min: b.minuten, blokId: b.id, adres: b.plek, teLaat }); t += b.minuten; continue; }
+      const stop = (soort) => (k, n) => {
+        rij(adresVan(ctx, k), b.id);
+        const honden = b.honden.filter((h) => ctx.honden[h]?.klantId === k);
+        rijen.push({ soort, tijd: t, min: ctx.inst.stop, blokId: b.id, klantId: k, honden, adres: adresVan(ctx, k), teLaat: soort === 'ophalen' && n === 0 ? teLaat : 0, eerst: soort === 'brengen' && honden.some((h) => ctx.honden[h].eerstNaarHuis) });
+        t += ctx.inst.stop;
+      };
+      b.ophalen.forEach(stop('ophalen'));
+      rij(b.plek, b.id);
+      rijen.push({ soort: 'wandelen', tijd: t, min: b.minuten, blokId: b.id, adres: b.plek }); t += b.minuten;
+      b.thuis.forEach(stop('brengen'));
+    }
+    if (naarHuis && blokken.length) { rij(ctx.inst.thuis, null); rijen.push({ soort: 'einde', tijd: t }); }
+    return { rijen, einde: t, totaal: t - begin, rijden, hier };
+  }
+
+  // ---------- Afvinken en maandoverzicht ----------
+  const STATUS = { mee: 'Mee', nietthuis: 'Niet thuis', telaat: 'Te laat afgezegd', optijd: 'Op tijd afgezegd' };
+
+  /**
+   * Eén regel per hond. De eerste hond van een adres betaalt het product, de volgende het tarief voor een
+   * extra hond. `oud` zijn eerder bewaarde regels: bij een correctie blijft de prijs van toen gelden.
+   */
+  function maakRegels(ctx, blok, invoer, oud = []) {
+    const act = ctx.activiteiten[blok.activiteitId] || { prijs: 0, soort: 'individueel' }, regels = [];
+    const eerder = (regel) => oud.find((r) => r.regel === regel && r.activiteitId === blok.activiteitId)?.prijs;
+    const prijs = { product: eerder('product') ?? act.prijs, extra: eerder('extra') ?? ctx.inst.extraHond };
+    for (const k of klantenVan(ctx, blok.honden)) {
+      const honden = blok.honden.filter((h) => ctx.honden[h]?.klantId === k).map((id) => ({ id, ...invoer.honden[id] }));
+      honden.sort((a, b) => (b.status === 'mee') - (a.status === 'mee'));
+      let geteld = 0, km = 0;
+      if (honden.some((h) => h.rekenen && (h.status === 'mee' || h.status === 'nietthuis'))) km = oud.find((r) => r.klantId === k && r.km)?.km ?? ctx.klanten[k].km;
+      for (const h of honden) {
+        const extra = h.rekenen && geteld > 0 && (act.soort !== 'groep' || ctx.inst.extraBijGroep), eerste = h.rekenen && geteld === 0;
+        if (h.rekenen) geteld++;
+        const regel = extra ? 'extra' : 'product', reis = eerste ? km : 0;
+        regels.push({
+          klantId: k, klant: ctx.klanten[k].naam, hondId: h.id, hond: ctx.honden[h.id].naam, activiteitId: blok.activiteitId, product: blok.naam,
+          status: h.status, rekenen: h.rekenen, gepland: blok.minuten, minuten: h.status === 'mee' ? invoer.minuten : 0, regel,
+          prijs: prijs[regel], toeslag: invoer.toeslag && h.rekenen && (eerste || ctx.inst.toeslagPer === 'hond') ? ctx.inst.toeslag : 0,
+          km: reis, reiskosten: Math.round(reis * ctx.inst.kmPrijs * 100) / 100, notitie: invoer.notitie || ''
+        });
+      }
+    }
+    return regels;
+  }
+
+  function maandoverzicht(wandelingen, klanten = {}) {
+    const per = new Map();
+    for (const w of [...wandelingen].sort((a, b) => a.datum.localeCompare(b.datum))) {
+      if (!per.has(w.klantId)) per.set(w.klantId, { klantId: w.klantId, naam: klanten[w.klantId]?.naam || w.klant, posten: new Map(), honden: new Map(), centen: 0 });
+      const k = per.get(w.klantId), post = (rang, naam, prijs) => {
+        const s = `${rang}|${naam}|${prijs}`, c = Math.round(prijs * 100);
+        if (!k.posten.has(s)) k.posten.set(s, { rang, naam, prijs, aantal: 0, centen: 0 });
+        k.posten.get(s).aantal++; k.posten.get(s).centen += c; k.centen += c;
+      };
+      if (w.rekenen) {
+        const staart = w.status === 'mee' ? '' : ` (${STATUS[w.status].toLowerCase()})`;
+        post(w.regel === 'extra' ? 2 : 1, (w.regel === 'extra' ? 'Extra hond' : w.product) + staart, w.prijs);
+        if (w.toeslag) post(3, 'Toeslag weekend/feestdag', w.toeslag);
+        if (w.reiskosten) post(4, `Reiskosten, ${w.km.toLocaleString('nl-NL')} km`, w.reiskosten);
+      }
+      if (!k.honden.has(w.hondId)) k.honden.set(w.hondId, { naam: w.hond, keer: 0, minuten: 0, dagen: [] });
+      const h = k.honden.get(w.hondId);
+      if (w.status === 'mee') { h.keer++; h.minuten += w.minuten; }
+      h.dagen.push({ datum: w.datum, product: w.product, status: w.status, rekenen: w.rekenen, minuten: w.minuten, notitie: w.notitie });
+    }
+    return [...per.values()].map((k) => ({
+      klantId: k.klantId, naam: k.naam, totaal: k.centen / 100, honden: [...k.honden.values()],
+      posten: [...k.posten.values()].sort((a, b) => a.rang - b.rang || a.naam.localeCompare(b.naam)).map((p) => ({ naam: p.naam, prijs: p.prijs, aantal: p.aantal, bedrag: p.centen / 100 }))
+    })).sort((a, b) => a.naam.localeCompare(b.naam));
+  }
+  // ---------- Weekdoelen ----------
+  // Een doel staat bij de activiteit als "vanaf-maandag=aantal". Zo blijven oude weken kloppen als het doel verandert.
+  const maandag = (d) => plusDagen(d, -((opDatum(d).getDay() + 6) % 7));
+  const doelIn = (act, week) => { let n = 0; for (const x of [...(act.doelen || [])].sort()) { const [vanaf, aantal] = x.split('='); if (vanaf <= week) n = Number(aantal); } return n; };
+  const zetDoel = (act, week, aantal) => [...(act.doelen || []).filter((x) => x.slice(0, 10) < week), `${week}=${aantal}`];
+
+  function doelStand(act, momenten, week, nu) {
+    const eind = plusDagen(week, 6), mijn = momenten.filter((m) => m.activiteitId === act.id && m.datum >= week && m.datum <= eind), doel = doelIn(act, week);
+    const gedaan = mijn.filter((m) => m.gedaan).length, gepland = mijn.filter((m) => !m.gedaan && m.datum >= nu).length;
+    return { doel, gedaan, gepland, nog: Math.max(0, doel - gedaan - gepland), vergeten: mijn.filter((m) => !m.gedaan && m.datum < nu).map((m) => m.datum).sort(), gehaald: doel > 0 && gedaan >= doel };
+  }
+
+  const MEDAILLES = [[1, 'Eerste week gehaald'], [4, '4 weken op rij'], [8, '8 weken op rij'], [12, '12 weken op rij'], [26, 'Een half jaar op rij'], [52, 'Een heel jaar op rij']];
+  /** Weken op rij gehaald. De lopende week telt pas mee als hij gehaald is en breekt nooit iets af; weken zonder doel ook niet. */
+  function reeks(act, momenten, nu) {
+    const datums = momenten.filter((m) => m.activiteitId === act.id && m.gedaan).map((m) => m.datum).sort(), deze = maandag(nu);
+    let op = 0, beste = 0;
+    if (datums.length) for (let w = maandag(datums[0]); w <= deze; w = plusDagen(w, 7)) {
+      const s = doelStand(act, momenten, w, nu);
+      if (s.gehaald) beste = Math.max(beste, ++op); else if (s.doel && w !== deze) op = 0;
+    }
+    return { op, beste, medailles: MEDAILLES.filter(([n]) => beste >= n), volgende: MEDAILLES.find(([n]) => n > beste) };
+  }
+
+  const kopieerTekst = (k) => k.posten.map((p) => `${p.naam}: ${p.aantal} x ${euro(p.prijs)} = ${euro(p.bedrag)}`).concat(`Totaal: ${euro(k.totaal)}`).join('\n');
+
+  return {
+    DAGEN, STATUS, getal, euro, naarDatum, plusDagen, plusMaanden, dagCode, dagNaam, datumTekst, maandTekst, min, tijd, duur, norm, feestdag, isWeekend, toeslagDag,
+    maakCtx, schat, reisMinuten, botsen, adresVan, klantenVan, verdeel, maakRonde, maakPrive, maakRondes, waarschuwingen, besteVolgorde, maakVoorstel, herorden,
+    tijdlijn, maakRegels, maandoverzicht, kopieerTekst, maandag, doelIn, zetDoel, doelStand, reeks
+  };
+})();
+</script>
+<script id="scherm">
+// ---------- Kleine hulpjes ----------
+const $ = (s, e = document) => e.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+/** Sjabloon dat alles wat je invult veilig maakt, behalve stukken die zelf uit h`` komen. */
+const h = (d, ...v) => ({ html: d.map((x, i) => x + (i < v.length ? stuk(v[i]) : '')).join('') });
+const stuk = (v) => v === null || v === undefined || v === false ? '' : Array.isArray(v) ? v.map(stuk).join('') : v.html !== undefined ? v.html : esc(v);
+const PADEN = {
+  plannen: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', route: 'M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5M3.500 19a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M15.500 5a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0',
+  afvinken: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M8 12.500l2.800 2.800L16 9.800', maand: 'M5 20V10M12 20V4M19 20v-7', beheer: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M6 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  links: 'M15 5l-7 7 7 7', rechts: 'M9 5l7 7-7 7', plus: 'M12 5v14M5 12h14', min: 'M5 12h14', op: 'M12 19V5M6 11l6-6 6 6', neer: 'M12 5v14M6 13l6 6 6-6',
+  meer: 'M5 12h.01M12 12h.01M19 12h.01', nav: 'M20 4L4 11l7 2 2 7z', kopie: 'M9 9h11v11H9zM5 15H4V4h11v1', let: 'M12 4l9 16H3zM12 10v4M12 17v.1', dicht: 'M6 6l12 12M18 6L6 18', vink: 'M5 12.500l4.500 4.500L19 7.500', bel: 'M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'
+};
+const ic = (n, s = 22) => h`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n === 'meer' ? 3.4 : 2}" stroke-linecap="round" stroke-linejoin="round"><path d="${PADEN[n]}"/></svg>`;
+const HART = 'M12 20.300C5.500 15.800 3 12.600 3 9.100A4.900 4.900 0 0 1 12 6.300a4.900 4.900 0 0 1 9 2.800c0 3.500-2.500 6.700-9 11.200z';
+const hart = (soort, s = 24) => h`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${soort === 'vol' ? 'currentColor' : soort === 'half' ? '#f6cfdb' : 'none'}" stroke="${soort === 'leeg' ? '#8b9891' : 'currentColor'}" stroke-width="1.800" stroke-linejoin="round" ${soort === 'leeg' && h`stroke-dasharray="3 2.500"`}><path d="${HART}"/></svg>`;
+const blij = (s) => h`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="${HART}" fill="currentColor"/><path d="M8.800 9.200v.9M15.200 9.200v.9M8.600 12.600c1.700 2.400 5.100 2.400 6.800 0" fill="none" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/></svg>`;
+const medaille = (s = 22) => h`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3l4 6 4-6M6.500 15.500a5.500 5.500 0 1 0 11 0a5.500 5.500 0 1 0-11 0M10.200 15.600l1.300 1.300 2.400-2.700"/></svg>`;
+const let_ = (teksten) => teksten.length > 0 && h`<div class="let">${ic('let', 20)}<div>${teksten.map((t) => h`<p>${t}</p>`)}</div></div>`;
+// Bewust zonder dubbele schuine streep in de tekst: Apps Script kan die voor commentaar aanzien.
+const kaart = (adres) => 'https:' + '/' + '/www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(adres);
+const kloon = (x) => JSON.parse(JSON.stringify(x));
+const namen = (lijst) => lijst.length < 2 ? lijst.join('') : lijst.slice(0, -1).join(', ') + ' en ' + lijst[lijst.length - 1];
+const vandaag = () => L.naarDatum(new Date());
+
+// ---------- Staat ----------
+const S = { tab: 'plannen', datum: vandaag(), maand: vandaag().slice(0, 7), alles: null, dagen: {}, maandData: null, momenten: [], keuzes: {}, concept: {}, plekken: {}, benen: {}, reisFout: '', blad: null };
+const dag = () => S.dagen[S.datum];
+const ctx = () => L.maakCtx(S.alles, S.datum, S.plekken, S.benen);
+const inst = () => S.alles.instellingen;
+const actief = (lijst) => lijst.filter((x) => x.actief).sort((a, b) => a.naam.localeCompare(b.naam));
+const act = (id) => S.alles.activiteiten.find((a) => a.id === id);
+const hond = (id) => S.alles.honden.find((x) => x.id === id);
+const klant = (id) => S.alles.klanten.find((x) => x.id === id);
+const wandelHonden = () => actief(S.alles.honden).filter((x) => klant(x.klantId)?.actief);
+const isKlaar = (b) => b.type === 'prive' ? !!b.gedaan : dag().wandelingen.some((w) => w.blokId === b.id);
+const blok = (id) => dag().plan?.blokken.find((b) => b.id === id);
+const hondNamen = (b) => namen(b.honden.map((id) => hond(id)?.naam || '?'));
+
+/** Alles wat voor zichzelf gepland of gedaan is; dagen die open zijn geweest tellen zoals ze nu op het scherm staan. */
+const momenten = () => [...S.momenten.filter((m) => !S.dagen[m.datum]), ...Object.entries(S.dagen).flatMap(([datum, d]) => (d.plan?.blokken || []).filter((b) => b.type === 'prive').map((b) => ({ datum, activiteitId: b.activiteitId, gedaan: !!b.gedaan })))];
+const doelActs = (week) => actief(S.alles.activiteiten).filter((a) => a.soort === 'prive' && L.doelIn(a, week) > 0);
+const keer = (n) => `${n} keer`;
+
+// ---------- Praten met Google ----------
+const api = (naam, ...a) => new Promise((ok, fout) => google.script.run.withSuccessHandler((r) => ok(JSON.parse(r))).withFailureHandler(fout).api(naam, JSON.stringify(a)));
+let meldTimer;
+function meld(tekst, knop, doe) {
+  const m = $('#melding'); clearTimeout(meldTimer);
+  m.innerHTML = h`<span>${tekst}</span>${knop && h`<button type="button">${knop}</button>`}`.html; m.classList.add('aan');
+  if (knop) $('button', m).onclick = () => { m.classList.remove('aan'); doe(); };
+  else meldTimer = setTimeout(() => m.classList.remove('aan'), 5000);
+}
+/** Voert iets uit bij Google. Bij een storing blijft de invoer staan en kan ze het nog eens proberen. */
+async function doe(werk, bezig) {
+  if (bezig) meld(bezig);
+  try { const r = await werk(); if (bezig) $('#melding').classList.remove('aan'); return r ?? true; }
+  catch (e) { console.error(e); meld('Dat lukte niet. Heb je internet?', 'Probeer opnieuw', () => doe(werk, bezig)); return null; }
+}
+
+// Een dagplan wordt kort na de laatste wijziging bewaard, altijd in volgorde.
+const teBewaren = new Map(); let bewaarTimer, bewaarRij = Promise.resolve();
+function bewaarPlan() {
+  teBewaren.set(S.datum, kloon(dag().plan)); clearTimeout(bewaarTimer); bewaarTimer = setTimeout(spoelDoor, 700);
+}
+function spoelDoor() {
+  clearTimeout(bewaarTimer);
+  bewaarRij = bewaarRij.then(async () => {
+    for (const [datum, plan] of [...teBewaren]) {
+      try { await api('bewaarDag', datum, plan); if (teBewaren.get(datum) === plan) teBewaren.delete(datum); }
+      catch (e) { console.error(e); meld('Je planning is nog niet bewaard.', 'Probeer opnieuw', spoelDoor); return; }
+    }
+    if (teBewaren.size) spoelDoor();
+  });
+  return bewaarRij;
+}
+addEventListener('beforeunload', (e) => { if (teBewaren.size) e.preventDefault(); });
+// Na een tijdje weg: opnieuw laden, want misschien is er op een ander apparaat iets veranderd of is het een nieuwe dag.
+let wegSinds = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { wegSinds = Date.now(); if (teBewaren.size) spoelDoor(); return; }
+  if (wegSinds && Date.now() - wegSinds > 600000 && !teBewaren.size && !Object.keys(S.concept).length && !$('#blad').open) begin();
+});
+
+async function laadDag() {
+  const datum = S.datum;
+  if (S.dagen[datum]) return;
+  await doe(async () => { S.dagen[datum] = await api('laadDag', datum); teken(); haalReistijden(); });
+}
+async function laadMaand() {
+  const maand = S.maand; S.maandData = null; teken();
+  await doe(async () => { await spoelDoor(); const d = await api('laadMaand', maand); if (S.maand === maand) { S.maandData = d; teken(); } });
+}
+async function zoekPlekken(adressen) {
+  const nieuw = [...new Set(adressen)].filter((a) => a && !(a in S.plekken));
+  if (nieuw.length) Object.assign(S.plekken, await api('zoekAdressen', nieuw));
+}
+/** Haalt de echte rijtijden op voor de route zoals die er nu staat. */
+async function haalReistijden() {
+  if (!dag()?.plan?.blokken.length) return;
+  const datum = S.datum, ritten = L.tijdlijn(ctx(), dag().plan.blokken, dag().plan.start).rijen.filter((r) => r.soort === 'rijden');
+  if (!ritten.some((r) => r.geschat)) { S.reisFout = ''; return; }
+  const keten = [ritten[0].van, ...ritten.map((r) => r.naar)];
+  try {
+    const benen = await api('route', keten);
+    benen.forEach((b, i) => { if (b) S.benen[keten[i] + '>' + keten[i + 1]] = b; });
+    S.reisFout = benen.some((b) => !b) ? 'Google Maps kon niet elk stuk berekenen. Kloppen alle adressen? De tijden met een * zijn geschat.' : '';
+  } catch (e) { console.error(e); S.reisFout = 'Google Maps is nu niet bereikbaar. De tijden met een * zijn geschat.'; }
+  if (S.datum === datum && S.tab === 'route') teken();
+}
+
+// ---------- Tekenen ----------
+const TABS = [['plannen', 'Plannen'], ['route', 'Route'], ['afvinken', 'Afvinken'], ['maand', 'Maand'], ['beheer', 'Beheer']];
+const kop = (titel, sub, knoppen) => h`<header><div><h1>${titel}</h1><p>${sub}</p></div>${knoppen}</header>`;
+const dagKnoppen = () => h`<div class="knoppen"><button type="button" id="dag-terug" data-a="dag" data-n="-1" aria-label="Vorige dag">${ic('links')}</button>
+  <label class="datum">${ic('plannen')}<input type="date" id="kies-datum" data-c="datum" value="${S.datum}" aria-label="Kies een datum"></label>
+  <button type="button" id="dag-verder" data-a="dag" data-n="1" aria-label="Volgende dag">${ic('rechts')}</button></div>`;
+const hoofdletter = (s) => s[0].toUpperCase() + s.slice(1);
+
+function teken() {
+  const had = document.activeElement?.id, y = scrollY;
+  const inhoud = !S.alles ? h`<p class="laden">De planner wordt geladen…</p>` : schermen[S.tab]();
+  $('#app').innerHTML = h`${inhoud}<nav aria-label="Hoofdmenu">${TABS.map(([id, t]) => h`<button type="button" id="tab-${id}" data-a="tab" data-tab="${id}" ${S.tab === id && h`aria-current="page"`}>${ic(id)}<span>${t}</span></button>`)}</nav>`.html;
+  if (had && !$('#blad').open) document.getElementById(had)?.focus({ preventScroll: true });
+  scrollTo(0, y);
+}
+
+/** Wat er aangevinkt staat: uit het plan van die dag, of anders de vaste dagen. */
+function keuze() {
+  if (S.keuzes[S.datum]) return S.keuzes[S.datum];
+  const k = { honden: {}, prive: [], vast: {}, start: inst().start }, plan = dag().plan;
+  if (plan) {
+    k.start = plan.start;
+    for (const b of plan.blokken) {
+      if (isKlaar(b)) continue;
+      if (b.type === 'prive') { k.prive.push(b.activiteitId); if (b.vast) k.vast[b.activiteitId] = b.vast; } else b.honden.forEach((x) => { k.honden[x] = b.activiteitId; });
+    }
+  } else {
+    const code = L.dagCode(S.datum);
+    for (const x of wandelHonden()) if (x.vasteDagen.includes(code) && act(x.activiteitId) && !(x.nietInGroep && act(x.activiteitId).soort === 'groep')) k.honden[x.id] = x.activiteitId;
+    for (const a of actief(S.alles.activiteiten)) if (a.soort === 'prive' && a.vasteDagen.includes(code)) k.prive.push(a.id);
+  }
+  return (S.keuzes[S.datum] = k);
+}
+
+const harten = (st) => h`<span class="harten" role="img" aria-label="${st.gedaan} gedaan, ${st.gepland} gepland, doel ${st.doel}">${Array.from({ length: Math.max(st.doel, 0) }, (_, i) => hart(i < st.gedaan ? 'vol' : i < st.gedaan + st.gepland ? 'half' : 'leeg'))}</span>`;
+function doelTekst(a, st, week) {
+  const deze = week === L.maandag(vandaag()), op = L.reeks(a, momenten(), vandaag()).op;
+  if (st.gehaald) return deze && op > 1 ? `Gehaald! Al ${op} weken op rij` : 'Gehaald!';
+  if (week < L.maandag(vandaag())) return `${st.gedaan} van de ${st.doel} gedaan`;
+  if (!st.nog) return 'Staat gepland, veel plezier!';
+  return `Nog ${keer(st.nog)} ${deze ? 'deze week' : 'in die week'}`;
+}
+function doelenKaart() {
+  const week = L.maandag(S.datum), lijst = doelActs(week), m = momenten(), deze = week === L.maandag(vandaag());
+  if (!lijst.length) return h`<button type="button" class="knop stil" data-a="doel">${hart('leeg', 20)}Weekdoel toevoegen</button>`;
+  const standen = lijst.map((a) => [a, L.doelStand(a, m, week, vandaag())]);
+  return h`<section class="vak"><div class="kop"><h2>${deze ? 'Jouw week' : `Week van ${L.datumTekst(week).slice(3)}`}</h2><button type="button" class="knop stil" style="min-height:44px;margin:-10px -8px -6px 0" data-a="doelen">Mijn doelen</button></div>
+    ${standen.map(([a, st]) => h`<div class="doel"><span><b>${a.naam}</b><small>${doelTekst(a, st, week)}</small></span>${harten(st)}</div>`)}
+    ${standen.flatMap(([a, st]) => st.gehaald ? [] : st.vergeten.slice(-1).map((d) => h`<button type="button" class="knop" style="width:100%;margin-top:6px" data-a="naar-dag" data-datum="${d}">${a.naam} op ${L.dagNaam(d)} gedaan? Vink het af</button>`))}</section>`;
+}
+
+const schermen = {
+  plannen() {
+    const boven = kop(hoofdletter(L.datumTekst(S.datum)), [S.datum === vandaag() && 'Vandaag', L.feestdag(S.datum)].filter(Boolean).join(', ') || 'Vink aan wat je gaat doen', dagKnoppen());
+    if (!dag()) return h`${boven}<main><p class="laden">Even laden…</p></main>`;
+    const k = keuze(), code = L.dagCode(S.datum), honden = wandelHonden(), klaar = new Set((dag().plan?.blokken || []).filter(isKlaar).flatMap((b) => b.honden || [])), gedaan = new Set((dag().plan?.blokken || []).filter((b) => b.gedaan).map((b) => b.activiteitId));
+    const producten = actief(S.alles.activiteiten).filter((a) => a.soort !== 'prive');
+    const rij = (x) => {
+      const aan = x.id in k.honden, eigen = aan ? k.honden[x.id] : x.activiteitId;
+      return h`<div class="vink"><label><input type="checkbox" id="h-${x.id}" data-c="hond" data-id="${x.id}" ${(aan || klaar.has(x.id)) && 'checked'} ${klaar.has(x.id) && 'disabled'}><span><b>${x.naam}</b><small>${klant(x.klantId).naam}${klaar.has(x.id) ? ', al afgevinkt' : x.nietInGroep ? ', nu niet in een groep' : ''}</small></span></label>
+        ${aan && !klaar.has(x.id) ? h`<select id="p-${x.id}" data-c="product" data-id="${x.id}" aria-label="Soort wandeling voor ${x.naam}">${producten.map((a) => h`<option value="${a.id}" ${a.id === eigen && 'selected'}>${a.naam}</option>`)}</select>` : ''}</div>`;
+    };
+    const vast = honden.filter((x) => x.vasteDagen.includes(code)), los = honden.filter((x) => !x.vasteDagen.includes(code));
+    const gekozen = honden.filter((x) => act(k.honden[x.id])?.soort === 'groep'), ruzie = [];
+    gekozen.forEach((a, i) => gekozen.slice(i + 1).forEach((b) => { if (L.botsen(a, b)) ruzie.push(`${a.naam} en ${b.naam} kunnen niet samen. Ze komen in aparte rondes.`); }));
+    const prive = actief(S.alles.activiteiten).filter((a) => a.soort === 'prive');
+    return h`${boven}<main>
+      ${(!inst().thuisadres || !honden.length) && h`<section class="vak"><h2>Eerst even invullen</h2><p class="uitleg" style="margin:6px 0 12px">Daarna kan de app een route met tijden maken.</p><div class="rijtje">
+        ${!inst().thuisadres && h`<button type="button" class="knop bal" data-a="instellingen">Je thuisadres</button>`}
+        ${!honden.length && h`<button type="button" class="knop bal" data-a="klant">Eerste klant</button>`}</div></section>`}
+      ${doelenKaart()}
+      ${honden.length > 0 && h`<section><h2>Vaste honden op ${L.dagNaam(S.datum)}</h2>${vast.length ? vast.map(rij) : h`<p class="uitleg" style="margin-top:6px">Geen vaste honden op deze dag.</p>`}</section>`}
+      ${let_(ruzie)}
+      ${los.length > 0 && h`<details id="los" ${(S.losOpen || los.some((x) => x.id in k.honden)) && 'open'}><summary>${ic('rechts', 18)}Andere honden</summary>${los.map(rij)}</details>`}
+      <section><h2>Voor jezelf</h2>${prive.map((a) => h`<div class="vink"><label><input type="checkbox" id="a-${a.id}" data-c="prive" data-id="${a.id}" ${(k.prive.includes(a.id) || gedaan.has(a.id)) && 'checked'} ${gedaan.has(a.id) && 'disabled'}><span><b>${a.naam}</b><small>${gedaan.has(a.id) ? 'Gedaan' : `${L.duur(a.minuten)}${a.adres ? '' : ', nog geen adres'}`}</small></span></label></div>`)}
+        <button type="button" class="knop stil" data-a="activiteit" data-soort="prive">${ic('plus')}Andere activiteit</button></section>
+      <label class="veld"><span>Hoe laat vertrek je?</span><input type="time" id="start" data-c="start" value="${k.start}"></label>
+      <div><button type="button" class="groot" id="voorstel" data-a="voorstel">${dag().plan?.blokken.length ? 'Maak een nieuw voorstel' : 'Maak een voorstel'}</button>
+      ${dag().plan?.blokken.length > 0 && h`<p class="uitleg" style="margin-top:8px">Dit vervangt de route die er nu staat. Wat al afgevinkt is, blijft staan.</p>`}</div></main>`;
+  },
+
+  route() {
+    if (!dag()) return h`${kop(hoofdletter(L.datumTekst(S.datum)), 'Route', dagKnoppen())}<main><p class="laden">Even laden…</p></main>`;
+    const plan = dag().plan;
+    if (!plan?.blokken.length) return h`${kop(hoofdletter(L.datumTekst(S.datum)), 'Nog geen route', dagKnoppen())}<main><p>Kies eerst bij Plannen wat je gaat doen.</p><button type="button" class="groot" data-a="tab" data-tab="plannen">Naar Plannen</button></main>`;
+    const c = ctx(), t = L.tijdlijn(c, plan.blokken, plan.start), let2 = plan.blokken.flatMap((b) => L.waarschuwingen(c, b));
+    for (const r of t.rijen) if (r.teLaat) let2.push(`${blok(r.blokId).naam} begint ${L.duur(r.teLaat)} later dan de vaste tijd ${blok(r.blokId).vast}.`);
+    if (plan.blokken.some((b) => b.type === 'ronde' && act(b.activiteitId)?.soort === 'groep' && !b.plek)) let2.push('De groepswandeling heeft nog geen wandelplek. Tik op de puntjes om die in te vullen, dan klopt de rijtijd.');
+    if (S.reisFout) let2.push(S.reisFout);
+    const meer = (b) => h`<button type="button" class="rond" id="m-${b.id}" data-a="blok" data-id="${b.id}" aria-label="${b.naam} aanpassen">${ic('meer')}</button>`;
+    const nav = (adres, naar) => adres && h`<a class="rond" href="${kaart(adres)}" target="_blank" rel="noopener" aria-label="Navigeer naar ${naar}">${ic('nav', 20)}</a>`;
+    const regel = (r) => {
+      const b = r.blokId && blok(r.blokId);
+      if (r.soort === 'rijden') return h`<div class="rijden">${r.min} min rijden${r.geschat && '*'}</div>`;
+      if (r.soort === 'vrij') return h`<div class="rijden">${L.duur(r.min)} vrij</div>`;
+      if (r.soort === 'einde') return h`<div class="gebeurt"><time>${L.tijd(r.tijd)}</time><div class="doos"><span><b>Weer thuis</b></span>${nav(inst().thuisadres, 'huis')}</div></div>`;
+      if (r.soort === 'wandelen') return h`<div class="gebeurt wandeling"><time>${L.tijd(r.tijd)}</time><div class="doos"><span><b>${b.naam}</b><small>${L.duur(r.min)}, ${hondNamen(b)}${isKlaar(b) && ', afgevinkt'}</small></span>${nav(r.adres, 'de wandelplek')}${meer(b)}</div></div>`;
+      if (r.soort === 'prive') return h`<div class="gebeurt"><time>${L.tijd(r.tijd)}</time><div class="doos"><span><b>${b.naam}</b><small>${L.duur(r.min)}${b.vast && ', vaste tijd'}${b.gedaan && ', gedaan'}</small></span>${nav(r.adres, b.naam)}${meer(b)}</div></div>`;
+      const wie = namen(r.honden.map((x) => hond(x).naam));
+      return h`<div class="gebeurt ${r.eerst && 'eerst'}"><time>${L.tijd(r.tijd)}</time><div class="doos"><span><b>${wie} ${r.soort === 'ophalen' ? 'ophalen' : 'naar huis'}</b><small>${r.adres || 'Adres ontbreekt'}${r.eerst && ', moet eerst naar huis'}</small></span>${nav(r.adres, wie)}</div></div>`;
+    };
+    return h`${kop('Klaar om ' + L.tijd(t.einde), `${hoofdletter(L.datumTekst(S.datum))}. ${L.duur(t.totaal)}, waarvan ${L.duur(t.rijden)} rijden`, dagKnoppen())}<main>
+      ${let_(let2)}<div>${t.rijen[0].soort !== 'prive' && h`<div class="gebeurt"><time>${plan.start}</time><div class="doos"><span><b>Vertrek van huis</b></span></div></div>`}${t.rijen.map(regel)}</div>
+      <div class="rijtje"><button type="button" class="knop" data-a="toevoegen">${ic('plus')}Toevoegen</button><button type="button" class="knop bal" data-a="tab" data-tab="afvinken">${ic('afvinken')}Afvinken</button></div></main>`;
+  },
+
+  afvinken() {
+    const boven = kop('Afvinken', hoofdletter(L.datumTekst(S.datum)), dagKnoppen());
+    if (!dag()) return h`${boven}<main><p class="laden">Even laden…</p></main>`;
+    const rondes = (dag().plan?.blokken || []).filter((b) => b.type === 'ronde');
+    const prive = (dag().plan?.blokken || []).filter((b) => b.type === 'prive');
+    if (!rondes.length && !prive.length) return h`${boven}<main><p>Er staat niets op deze dag.</p><button type="button" class="groot" data-a="tab" data-tab="plannen">Naar Plannen</button></main>`;
+    return h`${boven}<main>${rondes.map((b) => {
+      const regels = dag().wandelingen.filter((w) => w.blokId === b.id), c = S.concept[b.id];
+      if (regels.length && !c) return h`<section class="vak"><div class="kop"><h2>${b.naam}</h2><span style="display:flex;align-items:center;gap:6px;font-weight:600">${ic('afvinken', 20)}Klaar</span></div>
+        <p style="margin:6px 0 10px;font-size:15px">${regels.map((r) => h`${r.hond}: ${r.status === 'mee' ? L.duur(r.minuten) : L.STATUS[r.status].toLowerCase()}${!r.rekenen && ', niet gerekend'}<br>`)}</p>
+        <div class="rijtje"><button type="button" class="knop" data-a="corrigeer" data-id="${b.id}">Aanpassen</button><button type="button" class="knop weg" data-a="ongedaan" data-id="${b.id}">${S.zeker === b.id ? 'Zeker weten?' : 'Maak ongedaan'}</button></div></section>`;
+      const v = c || concept(b);
+      return h`<section class="vak" style="display:flex;flex-direction:column;gap:16px"><h2>${b.naam}</h2>
+        <div><div class="stap"><button type="button" class="rond" id="min-${b.id}" data-a="minuten" data-id="${b.id}" data-n="-5" aria-label="5 minuten korter">${ic('min')}</button><div><strong>${v.minuten} min</strong><small class="uitleg">gepland: ${b.minuten} min</small></div><button type="button" class="rond" id="plus-${b.id}" data-a="minuten" data-id="${b.id}" data-n="5" aria-label="5 minuten langer">${ic('plus')}</button></div></div>
+        ${b.honden.filter(hond).map((x) => h`<div><div class="kop" style="margin-bottom:6px"><b>${hond(x).naam}</b><small class="uitleg">${klant(hond(x).klantId).naam}</small></div>
+          <div class="keuze">${Object.entries(L.STATUS).map(([s, t]) => h`<button type="button" id="s-${b.id}-${x}-${s}" data-a="status" data-id="${b.id}" data-hond="${x}" data-s="${s}" aria-pressed="${v.honden[x].status === s}">${t}</button>`)}</div>
+          ${v.honden[x].status !== 'mee' && h`<label style="display:flex;align-items:center;gap:10px;min-height:44px;margin-top:4px"><input type="checkbox" id="r-${b.id}-${x}" data-c="rekenen" data-id="${b.id}" data-hond="${x}" ${v.honden[x].rekenen && 'checked'}><span>Toch in rekening brengen</span></label>`}</div>`)}
+        <label style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" id="t-${b.id}" data-c="toeslag" data-id="${b.id}" ${v.toeslag && 'checked'}><span>Toeslag weekend of feestdag</span></label>
+        <label class="veld"><span>Notitie</span><textarea rows="2" id="n-${b.id}" data-c="notitie" data-id="${b.id}">${v.notitie}</textarea></label>
+        <div class="rijtje">${c && regels.length > 0 && h`<button type="button" class="knop" data-a="stop-corrigeer" data-id="${b.id}">Annuleer</button>`}<button type="button" class="groot" data-a="klaar" data-id="${b.id}" ${S.bezig && 'disabled'}>${ic('vink')}Klaar</button></div></section>`;
+    })}${prive.length > 0 && h`<section class="vak"><h2>Voor jezelf</h2>${prive.map((b) => h`<div class="doel"><span><b>${b.naam}</b><small>${L.duur(b.minuten)}</small></span><button type="button" class="knop ${b.gedaan && 'bal'}" id="gd-${b.id}" data-a="gedaan" data-id="${b.id}" aria-pressed="${!!b.gedaan}">${hart(b.gedaan ? 'vol' : 'leeg', 20)}Gedaan</button></div>`)}</section>`}</main>`;
+  },
+
+  maand() {
+    const knoppen = h`<div class="knoppen"><button type="button" id="maand-terug" data-a="maand" data-n="-1" aria-label="Vorige maand">${ic('links')}</button><button type="button" id="maand-verder" data-a="maand" data-n="1" aria-label="Volgende maand">${ic('rechts')}</button></div>`;
+    const titel = hoofdletter(L.maandTekst(S.maand)), d = S.maandData;
+    if (!d) return h`${kop(titel, 'Even laden…', knoppen)}<main></main>`;
+    const per = L.maandoverzicht(d.wandelingen, Object.fromEntries(S.alles.klanten.map((k) => [k.id, k]))), open = d.open.filter((o) => o.datum <= vandaag());
+    return h`${kop(titel, per.length ? `${per.length} ${per.length === 1 ? 'klant' : 'klanten'}, samen ${L.euro(per.reduce((s, k) => s + k.totaal, 0))}` : 'Nog niets afgevinkt', knoppen)}<main>
+      ${open.length > 0 && h`<div class="let">${ic('let', 20)}<div><p>${open.length === 1 ? 'Er is 1 wandeling' : `Er zijn ${open.length} wandelingen`} nog niet afgevinkt:</p><p class="dagen" style="margin:4px 0 0">${open.map((o) => h`<button type="button" data-a="naar-dag" data-datum="${o.datum}" style="color:inherit">${L.datumTekst(o.datum)}</button> `)}</p></div></div>`}
+      ${per.map((k) => {
+        const g = d.gefactureerd[k.klantId], anders = g && Math.abs(g.bedrag - k.totaal) > 0.004;
+        return h`<section class="vak"><div class="kop"><div><h2>${k.naam}</h2><small class="uitleg">${namen(k.honden.map((x) => x.naam))}</small></div><strong>${L.euro(k.totaal)}</strong></div>
+          <div style="margin:8px 0 2px">${k.posten.map((p) => h`<div class="post"><b>${p.aantal}×</b><span>${p.naam}</span><span>${L.euro(p.bedrag)}</span></div>`)}</div>
+          <details id="d-${k.klantId}"><summary>${ic('rechts', 18)}Per hond en per dag</summary>${k.honden.map((x) => h`<p class="dagen"><b>${x.naam}: ${x.keer} keer mee, ${L.duur(x.minuten)}</b><br>${x.dagen.map((y) => h`<button type="button" data-a="naar-dag" data-datum="${y.datum}">${L.datumTekst(y.datum)}</button> ${y.product.toLowerCase()}, ${y.status === 'mee' ? L.duur(y.minuten) : L.STATUS[y.status].toLowerCase()}${!y.rekenen && ' (niet gerekend)'}${y.notitie && `. ${y.notitie}`}<br>`)}</p>`)}</details>
+          ${anders && let_([`Gewijzigd na het factureren. Toen was het ${L.euro(g.bedrag)}.`])}
+          <div class="rijtje" style="margin-top:8px"><button type="button" class="knop bal" data-a="kopieer" data-id="${k.klantId}">${ic('kopie', 20)}Kopieer</button>
+          <button type="button" class="knop" id="g-${k.klantId}" data-a="gefactureerd" data-id="${k.klantId}" aria-pressed="${!!g}">${g ? h`${ic('afvinken', 20)}Gefactureerd` : 'Nog factureren'}</button></div></section>`;
+      })}</main>`;
+  },
+
+  beheer() {
+    const klanten = actief(S.alles.klanten), oud = S.alles.klanten.filter((k) => !k.actief), acts = actief(S.alles.activiteiten), oudeActs = S.alles.activiteiten.filter((a) => !a.actief);
+    const kr = (k) => h`<button type="button" class="regel" id="k-${k.id}" data-a="klant" data-id="${k.id}"><span><b>${k.naam}</b><small>${namen(actief(S.alles.honden).filter((x) => x.klantId === k.id).map((x) => x.naam)) || 'Nog geen hond'}</small></span>${ic('rechts', 20)}</button>`;
+    const ar = (a) => h`<button type="button" class="regel" id="ac-${a.id}" data-a="activiteit" data-id="${a.id}"><span><b>${a.naam}</b><small>${L.duur(a.minuten)}${a.soort !== 'prive' && `, ${L.euro(a.prijs)}`}</small></span>${ic('rechts', 20)}</button>`;
+    return h`${kop('Beheer', 'Klanten, honden, activiteiten en tarieven')}<main>
+      <section><h2>Klanten en honden</h2>${klanten.map(kr)}<button type="button" class="knop stil" data-a="klant">${ic('plus')}Nieuwe klant</button></section>
+      <section><h2>Wandelingen</h2>${acts.filter((a) => a.soort !== 'prive').map(ar)}<button type="button" class="knop stil" data-a="activiteit" data-soort="individueel">${ic('plus')}Nieuwe soort wandeling</button></section>
+      <section><h2>Voor jezelf</h2>${acts.filter((a) => a.soort === 'prive').map(ar)}<button type="button" class="knop stil" data-a="activiteit" data-soort="prive">${ic('plus')}Nieuwe activiteit</button></section>
+      <section><h2>Instellingen</h2><button type="button" class="regel" data-a="instellingen"><span><b>Thuisadres, reistijd en toeslagen</b><small>${inst().thuisadres || 'Thuisadres ontbreekt nog'}</small></span>${ic('rechts', 20)}</button></section>
+      ${oud.length + oudeActs.length > 0 && h`<details><summary>${ic('rechts', 18)}Niet meer actief</summary>${oud.map(kr)}${oudeActs.map(ar)}</details>`}</main>`;
+  }
+};
+
+const concept = (b) => {
+  const regels = dag().wandelingen.filter((w) => w.blokId === b.id), eerste = regels.find((r) => r.status === 'mee');
+  return {
+    minuten: eerste ? eerste.minuten : b.minuten, toeslag: regels.length ? regels.some((r) => r.toeslag) : L.toeslagDag(S.datum), notitie: regels[0]?.notitie || '',
+    honden: Object.fromEntries(b.honden.map((x) => { const r = regels.find((w) => w.hondId === x); return [x, { status: r?.status || 'mee', rekenen: r ? r.rekenen : true }]; }))
+  };
+};
+const conceptVan = (id) => (S.concept[id] ||= concept(blok(id)));
+
+// ---------- Bladen (formulieren onderaan het scherm) ----------
+function openBlad(titel, inhoud, opnieuw) {
+  S.blad = opnieuw || null; const b = $('#blad'), y = b.open ? b.scrollTop : 0;
+  b.innerHTML = h`<div class="kop"><h2 id="bladtitel">${titel}</h2><button type="button" class="rond" data-a="dicht" aria-label="Sluiten">${ic('dicht')}</button></div><div class="binnen">${inhoud}</div>`.html;
+  if (!b.open) b.showModal(); b.scrollTop = y;
+}
+const sluitBlad = () => { S.blad = null; if ($('#blad').open) $('#blad').close(); };
+const veld = (naam, label, waarde, extra = '', hulp = '') => h`<div class="veld"><label><span>${label}</span><input name="${naam}" value="${waarde ?? ''}" ${extra}></label>${hulp && h`<small>${hulp}</small>`}</div>`;
+const getalVeld = (naam, label, waarde, hulp) => veld(naam, label, waarde === '' ? '' : String(waarde ?? '').replace('.', ','), h`inputmode="decimal"`, hulp);
+const adresVeld = (naam, label, waarde, hulp) => h`<div class="veld"><label><span>${label}</span><input name="${naam}" value="${waarde || ''}" data-c="adres" autocomplete="off" placeholder="Straat 1, Zwolle"></label><small data-gevonden="${naam}" role="status">${hulp || ''}</small></div>`;
+const vinkVeld = (naam, label, aan, hulp) => h`<div><label style="display:flex;align-items:center;gap:12px;min-height:44px"><input type="checkbox" name="${naam}" ${aan && 'checked'}><span>${label}</span></label>${hulp && h`<small class="hulp" style="margin-top:0">${hulp}</small>`}</div>`;
+const dagenVeld = (dagen) => h`<div class="veld" role="group" aria-label="Vaste dagen"><span>Vaste dagen</span><div class="chips">${['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].map((d) => h`<label><input type="checkbox" name="dag" value="${d}" ${dagen.includes(d) && 'checked'}><span>${d}</span></label>`)}</div></div>`;
+
+const bladen = {
+  klant(id) {
+    const k = id ? klant(id) : { naam: '', adres: '', telefoon: '', km: '', notitie: '', actief: true }, honden = S.alles.honden.filter((x) => id && x.klantId === id);
+    openBlad(id ? k.naam : 'Nieuwe klant', h`<form data-s="klant" data-id="${id || ''}" class="binnen" style="padding:0">
+      ${veld('naam', 'Naam', k.naam, h`required autocomplete="off"`)}${adresVeld('adres', 'Adres', k.adres)}
+      <div class="twee">${getalVeld('km', 'Kilometers enkele reis', k.km || '', 'Voor de reiskosten')}${veld('telefoon', 'Telefoon', k.telefoon, h`type="tel"`)}</div>
+      <label class="veld"><span>Notitie</span><textarea name="notitie" rows="2">${k.notitie}</textarea><small>Zet hier geen sleutel- of alarmcodes.</small></label>
+      ${id && vinkVeld('actief', 'Is nog klant', k.actief)}
+      <button class="groot">${id ? 'Bewaar' : 'Bewaar en voeg hond toe'}</button></form>
+      ${id && h`<section><h2>Honden</h2>${honden.map((x) => h`<button type="button" class="regel" data-a="hond" data-id="${x.id}"><span><b>${x.naam}</b><small>${[act(x.activiteitId)?.naam, x.vasteDagen.join(', '), !x.actief && 'niet meer actief'].filter(Boolean).join('. ')}</small></span>${ic('rechts', 20)}</button>`)}
+        <button type="button" class="knop stil" data-a="hond" data-klant="${id}">${ic('plus')}Hond toevoegen</button></section>
+        ${k.telefoon && h`<a class="knop" href="tel:${k.telefoon.replace(/[^+\d]/g, '')}">${ic('bel', 20)}Bel ${k.telefoon}</a>`}`}`);
+  },
+  hond(id, klantId) {
+    const x = id ? hond(id) : { klantId, naam: '', activiteitId: actief(S.alles.activiteiten).find((a) => a.soort === 'groep')?.id, vasteDagen: [], nietMet: [], eerstNaarHuis: false, nietInGroep: false, notitie: '', actief: true };
+    const anderen = actief(S.alles.honden).filter((y) => y.id !== id);
+    openBlad(id ? x.naam : 'Nieuwe hond', h`<form data-s="hond" data-id="${id || ''}" data-klant="${x.klantId}" class="binnen" style="padding:0">
+      ${veld('naam', 'Naam', x.naam, h`required autocomplete="off"`)}
+      <label class="veld"><span>Gaat meestal mee met</span><select name="activiteitId">${actief(S.alles.activiteiten).filter((a) => a.soort !== 'prive').map((a) => h`<option value="${a.id}" ${a.id === x.activiteitId && 'selected'}>${a.naam}</option>`)}</select></label>
+      ${dagenVeld(x.vasteDagen)}
+      ${anderen.length > 0 && h`<div class="veld" role="group" aria-label="Kan niet samen met"><span>Kan niet samen met</span><div class="chips">${anderen.map((y) => h`<label><input type="checkbox" name="nietMet" value="${y.id}" ${id && L.botsen(x, y) && 'checked'}><span>${y.naam}</span></label>`)}</div></div>`}
+      ${vinkVeld('eerstNaarHuis', 'Moet als eerste naar huis', x.eerstNaarHuis)}${vinkVeld('nietInGroep', 'Mag nu niet mee in een groep', x.nietInGroep, 'Bijvoorbeeld tijdens de loopsheid.')}
+      <label class="veld"><span>Notitie</span><textarea name="notitie" rows="2">${x.notitie}</textarea></label>
+      ${id && vinkVeld('actief', 'Loopt nog mee', x.actief)}<button class="groot">Bewaar</button></form>`);
+  },
+  activiteit(id, soort) {
+    const a = id ? act(id) : { naam: '', soort, minuten: 60, prijs: '', adres: '', vasteDagen: [], actief: true }, prive = a.soort === 'prive';
+    openBlad(id ? a.naam : prive ? 'Nieuwe activiteit' : 'Nieuwe soort wandeling', h`<form data-s="activiteit" data-id="${id || ''}" data-soort="${a.soort}" class="binnen" style="padding:0">
+      ${veld('naam', 'Naam', a.naam, h`required autocomplete="off"`)}
+      <div class="twee">${getalVeld('minuten', 'Standaardtijd in minuten', a.minuten)}${!prive && getalVeld('prijs', 'Prijs in euro', a.prijs)}</div>
+      ${!prive && h`<label class="veld"><span>Soort</span><select name="soort"><option value="groep" ${a.soort === 'groep' && 'selected'}>Groep: honden van meer adressen samen</option><option value="individueel" ${a.soort === 'individueel' && 'selected'}>Individueel: per adres</option></select></label>`}
+      ${adresVeld('adres', prive ? 'Adres' : 'Wandelplek', a.adres, prive ? 'Leeg laten als je er niet voor hoeft te rijden.' : 'Leeg laten als je vanaf het huis van de hond wandelt.')}
+      ${prive && dagenVeld(a.vasteDagen)}${id && vinkVeld('actief', 'In gebruik', a.actief)}<button class="groot">Bewaar</button></form>`);
+  },
+  instellingen() {
+    const i = inst();
+    openBlad('Instellingen', h`<form data-s="instellingen" class="binnen" style="padding:0">
+      ${adresVeld('thuisadres', 'Thuisadres', i.thuisadres, 'Hier begint en eindigt je route.')}
+      <div class="twee">${veld('start', 'Meestal vertrek ik om', i.start, h`type="time" required`)}${getalVeld('maxHonden', 'Hoogste aantal honden per ronde', i.maxHonden)}</div>
+      <h2>Reistijd</h2><p class="uitleg">De app neemt de tijd van Google Maps, telt de marge erbij en rondt naar boven af op 5 minuten.</p>
+      <div class="twee">${getalVeld('marge', 'Marge in %', i.marge)}${getalVeld('spits', 'Extra in de spits in %', i.spits, 'Werkdagen 7–9 en 16–18.30 uur')}</div>
+      ${getalVeld('stopMinuten', 'Minuten per adres', i.stopMinuten, 'Voor aanbellen en aanlijnen')}
+      <h2>Tarieven</h2><div class="twee">${getalVeld('extraHond', 'Extra hond per adres', i.extraHond)}${getalVeld('kmPrijs', 'Reiskosten per km', i.kmPrijs)}</div>
+      ${vinkVeld('extraBijGroep', 'Tarief voor extra hond geldt ook in de groep', i.extraBijGroep === 'ja')}
+      <div class="twee">${getalVeld('toeslag', 'Toeslag weekend/feestdag', i.toeslag)}<label class="veld"><span>Toeslag rekenen</span><select name="toeslagPer"><option value="klant" ${i.toeslagPer === 'klant' && 'selected'}>Eén keer per adres</option><option value="hond" ${i.toeslagPer === 'hond' && 'selected'}>Per hond</option></select></label></div>
+      <button class="groot">Bewaar</button></form>`);
+  },
+  blok(id) {
+    const b = blok(id); if (!b) return sluitBlad();
+    const bl = dag().plan.blokken, i = bl.indexOf(b), klaar = isKlaar(b), rondes = bl.filter((x) => x.type === 'ronde' && !isKlaar(x));
+    const lijst = (soort, titel) => b[soort].length > 1 && h`<section><h2>${titel}</h2>${b[soort].map((k, n) => h`<div class="regel"><span><b>${namen(b.honden.filter((x) => hond(x).klantId === k).map((x) => hond(x).naam))}</b><small>${klant(k).adres}</small></span>
+      <button type="button" class="rond" data-a="stop" data-id="${id}" data-lijst="${soort}" data-n="${n}" data-d="-1" ${!n && 'disabled'} aria-label="Eerder">${ic('op', 20)}</button><button type="button" class="rond" data-a="stop" data-id="${id}" data-lijst="${soort}" data-n="${n}" data-d="1" ${n === b[soort].length - 1 && 'disabled'} aria-label="Later">${ic('neer', 20)}</button></div>`)}</section>`;
+    const over = b.type === 'ronde' && wandelHonden().filter((x) => !rondes.some((r) => r.honden.includes(x.id)));
+    openBlad(b.naam, h`<div class="rijtje"><button type="button" class="knop" data-a="schuif" data-id="${id}" data-d="-1" ${!i && 'disabled'}>${ic('op', 20)}Eerder</button><button type="button" class="knop" data-a="schuif" data-id="${id}" data-d="1" ${i === bl.length - 1 && 'disabled'}>${ic('neer', 20)}Later</button></div>
+      ${klaar ? h`<p class="uitleg">Dit is afgevinkt. Wil je iets wijzigen, haal het vinkje dan eerst weg bij Afvinken.</p>` : h`
+      <div class="twee"><label class="veld"><span>Duur in minuten</span><input inputmode="numeric" data-c="blok-minuten" data-id="${id}" value="${b.minuten}"></label>
+      <label class="veld"><span>${b.type === 'ronde' ? 'Vaste ophaaltijd' : 'Vaste begintijd'}</span><input type="time" data-c="blok-vast" data-id="${id}" value="${b.vast}"><small>Leeg is vrij</small></label></div>
+      <label class="veld"><span>${b.type === 'ronde' ? 'Wandelplek' : 'Adres'}</span><input data-c="blok-plek" data-id="${id}" value="${b.plek}" placeholder="Straat 1, Zwolle"><small>Alleen voor deze dag. De standaard staat bij Beheer.</small></label>
+      ${b.type === 'ronde' && h`<section><h2>Honden</h2>${b.honden.map((x) => h`<div class="vink"><label><span><b>${hond(x).naam}</b></span><select data-c="verplaats" data-id="${id}" data-hond="${x}" aria-label="Ronde voor ${hond(x).naam}">${rondes.map((r, n) => h`<option value="${r.id}" ${r === b && 'selected'}>Ronde ${n + 1}: ${r.naam}</option>`)}<option value="nieuw">Eigen ronde</option><option value="weg">Niet mee vandaag</option></select></label></div>`)}
+        ${over.length > 0 && h`<label class="veld" style="margin-top:12px"><span>Hond erbij</span><select data-c="erbij" data-id="${id}"><option value="">Kies een hond</option>${over.map((x) => h`<option value="${x.id}">${x.naam}</option>`)}</select></label>`}</section>
+      ${let_(L.waarschuwingen(ctx(), b))}${lijst('ophalen', 'Volgorde ophalen')}${lijst('thuis', 'Volgorde naar huis')}`}
+      <button type="button" class="knop weg" data-a="blok-weg" data-id="${id}">Haal van de route</button>`}`, () => bladen.blok(id));
+  },
+  doelen() {
+    const m = momenten(), week = L.maandag(vandaag()), lijst = doelActs(week);
+    openBlad('Mijn doelen', h`${!lijst.length && h`<p>Waar wil je vaker aan toekomen? Voeg een doel toe, dan houdt de app het voor je bij.</p>`}
+      ${lijst.map((a) => { const r = L.reeks(a, m, vandaag()), st = L.doelStand(a, m, week, vandaag()); return h`<section class="vak"><div class="kop"><div><h2>${a.naam}</h2><small class="uitleg">${keer(st.doel)} per week</small></div>${harten(st)}</div>
+        <p style="margin:8px 0 0">${doelTekst(a, st, week)}</p>
+        ${r.medailles.length > 0 && h`<div class="medailles">${r.medailles.map(([, t]) => h`<span>${medaille()}${t}</span>`)}</div>`}
+        <p class="uitleg" style="margin-top:8px">${r.beste > 1 && `Langste reeks: ${r.beste} weken. `}${r.volgende && `Volgende medaille: ${r.volgende[1].toLowerCase()}.`}</p>
+        <button type="button" class="knop stil" style="margin-left:-8px" data-a="doel" data-id="${a.id}">Aanpassen</button></section>`; })}
+      <button type="button" class="groot" data-a="doel">${ic('plus')}Doel toevoegen</button>`);
+  },
+  doel(id) {
+    const week = L.maandag(vandaag()), vrij = actief(S.alles.activiteiten).filter((a) => a.soort === 'prive' && !L.doelIn(a, week)), nu = id ? L.doelIn(act(id), week) : 1;
+    openBlad(id ? `Doel: ${act(id).naam}` : 'Nieuw doel', h`<form data-s="doel" data-id="${id || ''}" class="binnen" style="padding:0">
+      ${!id && h`<label class="veld"><span>Wat wil je vaker doen?</span><select name="activiteitId" data-c="doel-soort">${vrij.map((a) => h`<option value="${a.id}">${a.naam}</option>`)}<option value="">Iets nieuws</option></select></label>
+      <div id="doel-nieuw" class="twee" ${vrij.length > 0 && 'hidden'}>${veld('naam', 'Naam', '', h`autocomplete="off" ${!vrij.length && 'required'}`)}${getalVeld('minuten', 'Minuten per keer', 60)}</div>`}
+      <label class="veld"><span>Hoe vaak per week?</span><select name="aantal">${[1, 2, 3, 4, 5, 6, 7].map((n) => h`<option value="${n}" ${n === nu && 'selected'}>${keer(n)}</option>`)}</select></label>
+      <button class="groot">Bewaar</button>${id && h`<button type="button" class="knop weg" data-a="doel-stop" data-id="${id}">Stop met dit doel</button>`}</form>`);
+  },
+  toevoegen() {
+    const acts = actief(S.alles.activiteiten);
+    openBlad('Toevoegen aan de route', h`<form data-s="toevoegen" class="binnen" style="padding:0"><label class="veld"><span>Wat ga je doen?</span><select name="activiteitId" data-c="toevoeg-soort">${acts.map((a) => h`<option value="${a.id}">${a.naam}</option>`)}</select></label>
+      <div class="veld" id="toevoeg-honden" role="group" aria-label="Honden" ${acts[0]?.soort === 'prive' && 'hidden'}><span>Welke honden?</span><div class="chips">${wandelHonden().map((x) => h`<label><input type="checkbox" name="hond" value="${x.id}"><span>${x.naam}</span></label>`)}</div></div>
+      <button class="groot">Zet achteraan</button></form>`);
+  }
+};
+
+// ---------- Doelen ----------
+async function zetDoel(a, aantal) {
+  vervang(S.alles.activiteiten, await api('bewaar', 'Activiteiten', { ...a, doelen: L.zetDoel(a, L.maandag(vandaag()), aantal) }));
+}
+function feest(a, st, week) {
+  const r = L.reeks(a, momenten(), vandaag()), nieuw = week === L.maandag(vandaag()) && r.op === r.beste && r.medailles.find(([n]) => n === r.op);
+  openBlad('Weekdoel gehaald', h`<div class="feest">${blij(120)}<strong>${a.naam}: ${st.gedaan} van de ${st.doel}!</strong><span>${week === L.maandag(vandaag()) && r.op > 1 ? `Al ${r.op} weken op rij. Knap volgehouden.` : 'Goed voor jezelf gezorgd deze week.'}</span>${nieuw && h`<div class="medailles"><span>${medaille()}${nieuw[1]}</span></div>`}</div><button type="button" class="groot" data-a="dicht">Fijn!</button>`);
+}
+
+// ---------- Acties ----------
+/** Na elke wijziging aan de route: tekenen, bewaren en rijtijden bijwerken. */
+function planGewijzigd() {
+  delete S.keuzes[S.datum]; teken(); bewaarPlan(); if (S.blad) S.blad(); haalReistijden();
+}
+async function metPlekken(adressen) { try { await zoekPlekken(adressen); } catch (e) { console.error(e); S.reisFout = 'Google Maps is nu niet bereikbaar. De volgorde is daarom een gok.'; } }
+const routeAdressen = (blokken) => [inst().thuisadres, ...blokken.flatMap((b) => [b.plek, ...(b.honden || []).map((x) => klant(hond(x)?.klantId)?.adres)])].filter(Boolean);
+async function kiesDatum(d) { if (!d) return; S.datum = d; S.zeker = null; teken(); await laadDag(); }
+function kopieer(tekst) {
+  const t = document.createElement('textarea'); t.value = tekst; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(t); t.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* dan via het klembord */ } t.remove();
+  const mis = () => openBlad('Kopieer deze tekst', h`<textarea rows="8" readonly>${tekst}</textarea><p class="uitleg">Kopiëren mocht niet van de browser. Houd de tekst ingedrukt om hem zelf te kopiëren.</p>`);
+  if (ok) meld('Gekopieerd'); else if (navigator.clipboard) navigator.clipboard.writeText(tekst).then(() => meld('Gekopieerd'), mis); else mis();
+}
+
+const acties = {
+  tab(d) { S.tab = d.tab; S.zeker = null; if (!$('#melding button')) $('#melding').classList.remove('aan'); scrollTo(0, 0); teken(); if (d.tab === 'maand') laadMaand(); else if (d.tab !== 'beheer') { laadDag(); if (d.tab === 'route') haalReistijden(); } },
+  dag: (d) => kiesDatum(L.plusDagen(S.datum, Number(d.n))),
+  maand(d) { S.maand = L.plusMaanden(S.maand, Number(d.n)); laadMaand(); },
+  'naar-dag'(d) { S.tab = 'afvinken'; scrollTo(0, 0); kiesDatum(d.datum); },
+  dicht: sluitBlad,
+  klant: (d) => bladen.klant(d.id), hond: (d) => bladen.hond(d.id, d.klant), activiteit: (d) => bladen.activiteit(d.id, d.soort), instellingen: () => bladen.instellingen(),
+  blok: (d) => bladen.blok(d.id), toevoegen: () => bladen.toevoegen(), doelen: () => bladen.doelen(), doel: (d) => bladen.doel(d.id),
+  gedaan(d) {
+    const b = blok(d.id), a = act(b.activiteitId), week = L.maandag(S.datum), stand = () => L.doelStand(a, momenten(), week, vandaag()), voor = stand();
+    b.gedaan = !b.gedaan; delete S.keuzes[S.datum]; teken(); bewaarPlan();
+    const na = stand(); if (!b.gedaan || !na.doel) return;
+    if (na.gehaald && !voor.gehaald) feest(a, na, week); else if (!na.gehaald) meld(`Lekker bezig! Nog ${keer(na.doel - na.gedaan)} ${a.naam.toLowerCase()} deze week.`);
+  },
+  async 'doel-stop'(d) { await doe(() => zetDoel(act(d.id), 0)); teken(); bladen.doelen(); },
+  async voorstel(d, el) {
+    const k = keuze(), datum = S.datum;
+    if (!Object.keys(k.honden).length && !k.prive.length) return meld('Vink eerst iets aan.');
+    el.disabled = true; el.textContent = 'Route uitrekenen…';
+    const klaar = (dag().plan?.blokken || []).filter(isKlaar), concepten = [...L.maakRondes(ctx(), k.honden), ...k.prive.map((id) => L.maakPrive(act(id)))];
+    await metPlekken(routeAdressen([...klaar, ...concepten]));
+    if (S.datum !== datum) return;
+    dag().plan = { start: k.start, blokken: L.maakVoorstel(ctx(), k, klaar, k.start) };
+    S.concept = {}; S.tab = 'route'; scrollTo(0, 0); planGewijzigd();
+    const week = L.maandag(datum), rond = doelActs(week).filter((a) => k.prive.includes(a.id) && !L.doelStand(a, momenten(), week, vandaag()).nog);
+    if (rond.length) meld(`Mooi! ${namen(rond.map((a) => a.naam))}: je weekdoel staat helemaal gepland.`);
+  },
+  schuif(d) { const bl = dag().plan.blokken, i = bl.findIndex((b) => b.id === d.id), j = i + Number(d.d); if (j < 0 || j >= bl.length) return; [bl[i], bl[j]] = [bl[j], bl[i]]; planGewijzigd(); },
+  stop(d) { const r = blok(d.id)[d.lijst], i = Number(d.n), j = i + Number(d.d); [r[i], r[j]] = [r[j], r[i]]; planGewijzigd(); },
+  'blok-weg'(d) { dag().plan.blokken = dag().plan.blokken.filter((b) => b.id !== d.id); sluitBlad(); planGewijzigd(); },
+  minuten(d) { const c = conceptVan(d.id); c.minuten = Math.max(5, c.minuten + Number(d.n)); teken(); },
+  status(d) { const x = conceptVan(d.id).honden[d.hond]; x.status = d.s; x.rekenen = d.s !== 'optijd'; teken(); },
+  corrigeer(d) { conceptVan(d.id); teken(); },
+  'stop-corrigeer'(d) { delete S.concept[d.id]; teken(); },
+  async klaar(d) {
+    const b = blok(d.id), datum = S.datum, regels = L.maakRegels(ctx(), b, conceptVan(d.id), dag().wandelingen.filter((w) => w.blokId === d.id));
+    S.bezig = true; teken();
+    await doe(async () => { await spoelDoor(); S.dagen[datum].wandelingen = await api('vinkAf', datum, b.id, regels); delete S.concept[d.id]; delete S.keuzes[datum]; S.bezig = false; teken(); }, 'Bewaren…');
+    S.bezig = false; teken();
+  },
+  async ongedaan(d) {
+    if (S.zeker !== d.id) { S.zeker = d.id; return teken(); }
+    const datum = S.datum; S.zeker = null;
+    await doe(async () => { S.dagen[datum].wandelingen = await api('maakOngedaan', datum, d.id); delete S.keuzes[datum]; teken(); }, 'Ongedaan maken…');
+  },
+  kopieer(d) { kopieer(L.kopieerTekst(L.maandoverzicht(S.maandData.wandelingen).find((k) => k.klantId === d.id))); },
+  async gefactureerd(d) {
+    const maand = S.maand, g = S.maandData.gefactureerd, totaal = L.maandoverzicht(S.maandData.wandelingen).find((k) => k.klantId === d.id).totaal, op = g[d.id] ? '' : vandaag();
+    await doe(async () => { await api('zetGefactureerd', maand, d.id, op, totaal); if (op) g[d.id] = { op, bedrag: totaal }; else delete g[d.id]; teken(); });
+  }
+};
+
+const wijzig = {
+  datum: (el) => kiesDatum(el.value),
+  start(el) { keuze().start = el.value || inst().start; },
+  hond(el) { const k = keuze(); if (el.checked) k.honden[el.dataset.id] = hond(el.dataset.id).activiteitId; else delete k.honden[el.dataset.id]; S.losOpen = $('#los')?.open; teken(); },
+  product(el) { keuze().honden[el.dataset.id] = el.value; S.losOpen = $('#los')?.open; teken(); },
+  prive(el) { const k = keuze(); k.prive = el.checked ? [...k.prive, el.dataset.id] : k.prive.filter((x) => x !== el.dataset.id); },
+  rekenen(el) { conceptVan(el.dataset.id).honden[el.dataset.hond].rekenen = el.checked; },
+  toeslag(el) { conceptVan(el.dataset.id).toeslag = el.checked; },
+  notitie(el) { conceptVan(el.dataset.id).notitie = el.value; },
+  'blok-minuten'(el) { const n = Math.round(L.getal(el.value)); if (n > 0) blok(el.dataset.id).minuten = n; planGewijzigd(); },
+  'blok-vast'(el) { blok(el.dataset.id).vast = el.value; planGewijzigd(); },
+  async 'blok-plek'(el) { const b = blok(el.dataset.id); b.plek = el.value.trim(); await metPlekken(routeAdressen(dag().plan.blokken)); if (b.type === 'ronde') L.herorden(ctx(), dag().plan.blokken, b); planGewijzigd(); },
+  verplaats(el) {
+    const bl = dag().plan.blokken, van = blok(el.dataset.id), x = el.dataset.hond, naar = blok(el.value);
+    van.honden = van.honden.filter((y) => y !== x);
+    const c = ctx(); let doel = naar;
+    if (el.value === 'nieuw') { doel = L.maakRonde(c, { ...act(van.activiteitId), minuten: van.minuten, adres: van.plek }, [x]); bl.splice(bl.indexOf(van) + 1, 0, doel); } else if (naar) naar.honden.push(x);
+    if (!van.honden.length) { dag().plan.blokken = bl.filter((b) => b !== van); sluitBlad(); } else L.herorden(c, bl, van);
+    if (doel) L.herorden(c, dag().plan.blokken, doel);
+    delete S.concept[van.id]; if (doel) delete S.concept[doel.id]; planGewijzigd();
+  },
+  async erbij(el) { if (!el.value) return; const b = blok(el.dataset.id); b.honden.push(el.value); delete S.concept[b.id]; await metPlekken(routeAdressen(dag().plan.blokken)); L.herorden(ctx(), dag().plan.blokken, b); planGewijzigd(); },
+  'doel-soort'(el) { const nieuw = !el.value; $('#doel-nieuw').hidden = !nieuw; el.form.elements.naam.required = nieuw; },
+  'toevoeg-soort'(el) { $('#toevoeg-honden').hidden = act(el.value).soort === 'prive'; },
+  async adres(el) {
+    const adres = el.value.trim(), uit = $(`[data-gevonden="${el.name}"]`), form = el.form; if (!adres) { uit.textContent = ''; return; }
+    uit.textContent = 'Zoeken op Google Maps…';
+    try { await zoekPlekken([adres]); } catch (e) { uit.textContent = 'Google Maps is nu niet bereikbaar. Je kunt het adres wel bewaren.'; return; }
+    if (el.value.trim() !== adres) return;
+    const p = S.plekken[adres];
+    uit.textContent = !p ? 'Google Maps kent dit adres niet. Kloppen straat, huisnummer en plaats?' : p.precies ? `Gevonden: ${p.gevonden}` : `Let op, Google Maps vond alleen: ${p.gevonden}`;
+    if (p && form.elements.km && inst().thuisadres) {
+      try { const [b] = await api('route', [inst().thuisadres, adres]); if (b && el.value.trim() === adres && (!form.elements.km.value || form.dataset.autoKm)) { form.elements.km.value = (Math.round(b.m / 100) / 10).toLocaleString('nl-NL'); form.dataset.autoKm = '1'; } } catch (e) { console.error(e); }
+    }
+  }
+};
+
+const bewaarForm = {
+  async klant(f, v, form) {
+    const nieuw = !form.dataset.id, k = { ...(nieuw ? { actief: true } : klant(form.dataset.id)), naam: v('naam'), adres: v('adres'), telefoon: v('telefoon'), km: L.getal(v('km')), notitie: v('notitie') };
+    if (!nieuw) k.actief = f.actief.checked;
+    const r = await api('bewaar', 'Klanten', k); vervang(S.alles.klanten, r);
+    if (nieuw) bladen.hond(null, r.id); else sluitBlad();
+  },
+  async hond(f, v, form) {
+    const d = new FormData(form), x = { ...(form.dataset.id ? hond(form.dataset.id) : { klantId: form.dataset.klant, actief: true }), naam: v('naam'), activiteitId: v('activiteitId'), vasteDagen: d.getAll('dag'), eerstNaarHuis: f.eerstNaarHuis.checked, nietInGroep: f.nietInGroep.checked, notitie: v('notitie') };
+    // Honden die niet meer meelopen staan niet in het formulier; hun afspraak blijft bewaard.
+    x.nietMet = [...d.getAll('nietMet'), ...(x.nietMet || []).filter((id) => !hond(id)?.actief)]; if (f.actief) x.actief = f.actief.checked;
+    S.alles.honden = await api('bewaarHond', x); S.keuzes = {}; bladen.klant(x.klantId);
+  },
+  async activiteit(f, v, form) {
+    const a = { ...(form.dataset.id ? act(form.dataset.id) : { actief: true }), naam: v('naam'), soort: f.soort ? v('soort') : form.dataset.soort, minuten: Math.max(1, Math.round(L.getal(v('minuten')))), prijs: f.prijs ? L.getal(v('prijs')) : 0, adres: v('adres'), vasteDagen: new FormData(form).getAll('dag') };
+    if (f.actief) a.actief = f.actief.checked;
+    vervang(S.alles.activiteiten, await api('bewaar', 'Activiteiten', a)); sluitBlad();
+  },
+  async doel(f, v, form) {
+    const id = form.dataset.id || v('activiteitId');
+    const a = id ? act(id) : { naam: v('naam'), soort: 'prive', minuten: Math.max(1, Math.round(L.getal(v('minuten')))), prijs: 0, adres: '', vasteDagen: [], doelen: [], actief: true };
+    await zetDoel(a, Number(v('aantal'))); bladen.doelen();
+  },
+  async instellingen(f, v) {
+    const i = { thuisadres: v('thuisadres'), start: v('start'), extraBijGroep: f.extraBijGroep.checked ? 'ja' : 'nee', toeslagPer: v('toeslagPer') };
+    for (const n of ['maxHonden', 'marge', 'spits', 'stopMinuten', 'extraHond', 'kmPrijs', 'toeslag']) i[n] = String(Math.max(0, L.getal(v(n))));
+    S.alles.instellingen = await api('bewaarInstellingen', i); sluitBlad();
+  },
+  async toevoegen(f, v, form) {
+    const a = act(v('activiteitId')), honden = new FormData(form).getAll('hond');
+    if (a.soort !== 'prive' && !honden.length) return meld('Kies minstens één hond.');
+    const bl = dag().plan.blokken, b = a.soort === 'prive' ? L.maakPrive(a) : L.maakRonde(ctx(), a, honden); bl.push(b);
+    await metPlekken(routeAdressen(bl)); if (b.type === 'ronde') L.herorden(ctx(), bl, b); sluitBlad(); planGewijzigd();
+  }
+};
+function vervang(lijst, x) { const i = lijst.findIndex((y) => y.id === x.id); if (i < 0) lijst.push(x); else lijst[i] = x; S.keuzes = {}; }
+
+document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) acties[el.dataset.a](el.dataset, el); });
+document.addEventListener('change', (e) => { const el = e.target.closest('[data-c]'); if (el) wijzig[el.dataset.c](el); });
+document.addEventListener('submit', async (e) => {
+  e.preventDefault(); const form = e.target, knop = $('button.groot', form); if (knop.disabled) return;
+  knop.disabled = true;
+  await doe(async () => { await bewaarForm[form.dataset.s](form.elements, (n) => form.elements[n].value.trim(), form); teken(); });
+  if (knop.isConnected) knop.disabled = false;
+});
+$('#blad').addEventListener('close', () => { S.blad = null; });
+
+let laatsteDag = vandaag();
+async function begin() {
+  await doe(async () => {
+    const nieuweDag = vandaag() !== laatsteDag, datum = nieuweDag ? (laatsteDag = vandaag()) : S.datum;
+    const alles = await api('laadAlles'), [d, m] = await Promise.all([api('laadDag', datum), api('laadMomenten')]);
+    S.datum = datum; S.alles = alles; S.momenten = m; S.dagen = { [datum]: d }; S.keuzes = {}; teken(); haalReistijden();
+    if (S.tab === 'maand') laadMaand();
+  });
+}
+begin();
+</script>
+</body>
+</html>
