@@ -32,6 +32,16 @@ test('verdeelt over zo min mogelijk rondes en nooit boven het maximum', () => {
   assert.equal(L.verdeel(r, 5).length, 2);
 });
 
+test('twee rondes worden op buurt verdeeld, zonder ruzie en zonder een adres te splitsen', () => {
+  const c = wereld([]), plek = { n: [52.545, 6.09], z: [52.485, 6.09] }, h = [];
+  // Om en om noord en zuid, zodat verdelen op volgorde verkeerd zou uitpakken.
+  for (let i = 0; i < 8; i++) { const b = i % 2 ? 'z' : 'n', id = b + i; c.klanten[id] = { id, naam: id, adres: id, km: 1 }; c.plekken[id] = { lat: plek[b][0] + i * 0.0004, lng: plek[b][1] + i * 0.0004 }; h.push(hond('h' + id, id)); }
+  h.push(hond('hn0b', 'n0')); h.forEach((x) => { c.honden[x.id] = x; });
+  const g = groepen(L.maakRondes(c, kies(h).honden)); assert.deepEqual(g, ['hn0+hn0b+hn2+hn4+hn6', 'hz1+hz3+hz5+hz7']);
+  h.find((x) => x.id === 'hn2').nietMet = ['hn4'];
+  for (const r of L.maakRondes(c, kies(h).honden)) { assert.ok(!(r.honden.includes('hn2') && r.honden.includes('hn4'))); assert.equal(r.honden.includes('hn0'), r.honden.includes('hn0b')); }
+});
+
 test('individueel gaat per adres, een loopse teef niet mee in de groep', () => {
   const h = [hond('a', 'jan', { activiteitId: 'ind30' }), hond('b', 'jan', { activiteitId: 'ind30' }), hond('c', 'vri', { activiteitId: 'ind30' }), hond('d', 'vri', { nietInGroep: true }), hond('e', 'bak')];
   assert.deepEqual(groepen(L.maakRondes(wereld(h), kies(h).honden)), ['a+b', 'c', 'd', 'e']);

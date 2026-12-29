@@ -55,6 +55,15 @@ test('van lege app tot maandoverzicht', { skip: !chromium && 'Playwright ontbree
   assert.equal(await p.getByLabel('Navigeer naar Peppy').first().getAttribute('href'), 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=Vriesweg%202%2C%20Zwolle');
   assert.equal(g.teller.route <= 6, true, 'weinig vragen aan Google Maps: ' + g.teller.route);
 
+  // Slepen: Peppy als eerste ophalen, en weer terug
+  const rijen = async () => (await p.locator('.gebeurt b').allInnerTexts()), sleep = async (van, naar) => {
+    const g = p.locator('.gebeurt', { hasText: van }).locator('.greep'); await g.scrollIntoViewIfNeeded(); const a = await g.boundingBox(), b = await p.locator('.gebeurt', { hasText: naar }).boundingBox();
+    await p.mouse.move(a.x + 20, a.y + 20); await p.mouse.down(); await p.mouse.move(a.x + 20, (a.y + b.y) / 2, { steps: 4 }); await p.mouse.move(a.x + 20, b.y + (b.y < a.y ? 4 : b.height), { steps: 4 }); if (van === 'Peppy ophalen') await foto('06b-slepen'); await p.mouse.up();
+  };
+  const eerst = await rijen(); await sleep('Peppy ophalen', 'Tikkie en Tokkie ophalen'); const na = await rijen(); assert.ok(na.indexOf('Peppy ophalen') < na.indexOf('Tikkie en Tokkie ophalen')); assert.ok(na.indexOf('Peppy naar huis') < na.indexOf('Tikkie en Tokkie naar huis'));
+  await knop('Zet terug').click(); assert.deepEqual(await rijen(), eerst);
+  await sleep('Paardrijden', 'Paarden verzorgen'); const om = (r) => r.indexOf('Paardrijden') < r.indexOf('Paarden verzorgen'); assert.notEqual(om(await rijen()), om(eerst)); await knop('Zet terug').click(); assert.deepEqual(await rijen(), eerst);
+
   // Route aanpassen: Tikkie een eigen ronde, volgorde schuiven, vaste tijd
   await knop('Groepswandeling aanpassen').click(); await foto('07-aanpassen'); await p.getByLabel('Ronde voor Tikkie').selectOption('nieuw'); await p.getByLabel('Sluiten').click();
   assert.equal(await knop('Groepswandeling aanpassen').count(), 2);
