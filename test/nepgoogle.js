@@ -6,6 +6,8 @@ class Blad {
   constructor(naam) { this.naam = naam; this.rijen = []; this.max = 1000; }
   getMaxRows() { return this.max; }
   insertRowsAfter(_, n) { this.max += n; }
+  getMaxColumns() { return this.breed || 26; }
+  insertColumnsAfter(_, n) { this.breed = this.getMaxColumns() + n; }
   setFrozenRows() {}
   deleteRow(n) { this.rijen.splice(n - 1, 1); }
   getDataRange() { const b = Math.max(1, ...this.rijen.map((r) => r.length)); return { getValues: () => (this.rijen.length ? this.rijen : [['']]).map((r) => Array.from({ length: b }, (_, i) => r[i] ?? '')) }; }
@@ -26,11 +28,14 @@ class Blad {
 /** plekken: { adres: [lat, lng] }. Rijtijd is hemelsbreed x 1,3 bij 30 km/u. */
 function maakGoogle(plekken = {}) {
   const bladen = {}, cache = {}, teller = { geocode: 0, route: 0 }, staat = { mapsStuk: false };
+  const eigenschappen = {};
   const boek = { getSheetByName: (n) => bladen[n] || null, insertSheet: (n) => (bladen[n] = new Blad(n)) };
   const afstand = (a, b) => { const p = plekken[a], q = plekken[b]; return Math.round(Math.hypot((p[0] - q[0]) * 111000, (p[1] - q[1]) * 67600) * 1.3); };
   const context = {
     console, JSON,
     SpreadsheetApp: { getActiveSpreadsheet: () => boek, flush() {} },
+    HtmlService: { createHtmlOutputFromFile: (n) => { const o = { bestand: n, setTitle: (x) => { o.titel = x; return o; }, addMetaTag: () => o, setFaviconUrl: (u) => { if (staat.icoonStuk) throw new Error('niet ondersteund'); o.icoon = u; return o; } }; return o; } },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => eigenschappen[k] ?? null, setProperty: (k, v) => { eigenschappen[k] = v; } }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     CacheService: { getScriptCache: () => ({ get: (k) => cache[k] ?? null, put: (k, v) => { if (k.length > 250) throw new Error('Sleutel te lang'); cache[k] = v; } }) },
     Utilities: {
@@ -59,7 +64,7 @@ function maakGoogle(plekken = {}) {
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(APP, 'Code.gs'), 'utf8'), context);
-  return { api: (naam, ...a) => JSON.parse(context.api(naam, JSON.stringify(a))), context, bladen, teller, staat };
+  return { api: (naam, ...a) => JSON.parse(context.api(naam, JSON.stringify(a))), context, bladen, teller, staat, eigenschappen };
 }
 
 const html = () => fs.readFileSync(path.join(APP, 'Index.html'), 'utf8');

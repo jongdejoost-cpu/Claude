@@ -8,7 +8,7 @@ Reken op een kwartier. De app en alle gegevens staan daarna in dat account.
 ## 1. Maak de spreadsheet
 
 1. Ga naar [sheets.new](https://sheets.new). Er opent een lege spreadsheet.
-2. Noem hem linksboven **Dagplanner**.
+2. Noem hem linksboven **Dogs&Co. planner**.
 3. Kies in het menu **Extensies → Apps Script**. Er opent een nieuw tabblad.
 
 ## 2. Plak de code
@@ -44,7 +44,7 @@ In de spreadsheet zie je nu tabbladen zoals Klanten, Honden en Activiteiten.
 ## Daarna invullen
 
 1. **Je thuisadres** (knop op het eerste scherm). Hier begint en eindigt de route.
-2. **Klanten en honden** bij Beheer. Per hond: vaste dagen, met wie hij niet samen kan en of hij eerst naar huis moet.
+2. **Klanten en honden** bij Beheer. Per hond: vaste dagen, een tijdafspraak (ophalen rond of vóór een tijd, of vóór een tijd weer thuis), met wie hij niet samen kan en of hij eerst naar huis moet.
 3. **Adressen van je activiteiten** bij Beheer: de wandelplek van de groepswandeling, de sportschool en de stal.
 4. **Instellingen** bij Beheer: klopt het aantal honden per ronde, en de regels voor extra hond en toeslag?
 
@@ -55,5 +55,5 @@ De tarieven van de website en de weekdoelen (2 keer sporten, 1 keer paardrijden)
 - **"Het bestand kan niet worden geopend":** er zijn meer Google-accounts ingelogd in de browser. Open de link met het juiste account, of in incognito.
 - **Oude versie terug:** open de spreadsheet en kies **Bestand → Versiegeschiedenis**.
 - **Reservekopie:** kies **Bestand → Een kopie maken**.
-- **Nieuwe versie van de app:** plak de nieuwe code, sla op en kies **Implementeren → Implementaties beheren → potlood → Versie: Nieuwe versie → Implementeren**. De link en de gegevens blijven hetzelfde.
+- **Nieuwe versie van de app:** plak de nieuwe `Code.gs` én `Index.html`, sla op, voer **installeren** nog een keer uit en kies **Implementeren → Implementaties beheren → potlood → Versie: Nieuwe versie → Implementeren**. De link en de gegevens blijven hetzelfde.
 - **Niet doen:** kolommen of tabbladen in de spreadsheet hernoemen of weghalen. Bekijken mag altijd.

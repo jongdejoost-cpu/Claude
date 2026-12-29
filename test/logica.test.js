@@ -135,6 +135,42 @@ test('weken op rij: de lopende week breekt niets, een gemiste week wel, medaille
   assert.deepEqual(L.zetDoel(hoger, '2027-02-01', 3), ['2000-01-03=1', '2027-02-01=3']);
 });
 
+test('tijdafspraak: rond, vóór en weer thuis vóór worden gehaald', () => {
+  for (const [soort, uur] of [['om', '11:00'], ['voor', '09:15'], ['thuis', '10:45']]) for (const wie of ['a', 'b', 'c']) {
+    const h = [hond('a', 'jan'), hond('b', 'vri'), hond('c', 'bak')].map((x) => (x.id === wie ? { ...x, tijdSoort: soort, tijd: uur } : x)), c = wereld(h);
+    const t = L.tijdlijn(c, L.maakVoorstel(c, kies(h, ['sporten', 'paardrijden']), [], '09:00'), '09:00'); if (soort === 'thuis' && t.wensen.length) continue;
+    assert.deepEqual(t.wensen, [], `${wie} ${soort}`); const r = t.rijen.find((x) => x.soort === (soort === 'thuis' ? 'brengen' : 'ophalen') && x.honden.includes(wie)).tijd;
+    if (soort === 'om') assert.ok(Math.abs(r - 660) <= 15, `${wie} om ${L.tijd(r)}`); else assert.ok(r <= L.min(uur));
+  }
+});
+
+test('ver uiteenliggende tijden komen in aparte rondes, dichtbij elkaar in dezelfde', () => {
+  const h = (x, y) => [hond('a', 'jan', { tijdSoort: 'om', tijd: x }), hond('b', 'vri', { tijdSoort: 'om', tijd: y }), hond('c', 'bak')];
+  assert.equal(L.maakRondes(wereld(h('09:00', '13:00')), kies(h('09:00', '13:00')).honden).length, 2); assert.equal(L.maakRondes(wereld(h('09:30', '09:45')), kies(h('09:30', '09:45')).honden).length, 1);
+});
+
+test('voor een kwartiertje verschil wacht de app geen uren', () => {
+  const h = [hond('a', 'jan'), hond('b', 'vri', { nietMet: ['c'] }), hond('c', 'bak', { tijdSoort: 'om', tijd: '11:00' })], c = wereld(h), t = L.tijdlijn(c, L.maakVoorstel(c, kies(h), [], '09:00'), '09:00');
+  assert.deepEqual(t.wensen, []); assert.ok(t.wacht < 45, 'wacht ' + t.wacht); assert.ok(t.einde < 13 * 60 + 30, L.tijd(t.einde));
+});
+
+test('een tijd die niet kan wordt gemeld, en een half ingevulde tijd doet niets', () => {
+  const h = [hond('a', 'jan', { tijdSoort: 'voor', tijd: '08:30' })], c = wereld(h), t = L.tijdlijn(c, L.maakVoorstel(c, kies(h), [], '09:00'), '09:00');
+  assert.equal(t.wensen.length, 1); assert.equal(t.wensen[0].hondId, 'a'); assert.ok(t.wensen[0].wordt > 540);
+  const l = [hond('a', 'jan', { tijdSoort: 'voor', tijd: '' })], d = wereld(l); assert.deepEqual(L.tijdlijn(d, L.maakVoorstel(d, kies(l), [], '09:00'), '09:00').wensen, []);
+});
+
+test('week: rustigste dag, liever niet pal naast dezelfde activiteit', () => {
+  const d = (vol, heeft = false, mag = true) => ({ vol, heeft, mag });
+  const w = [d(300), d(200), d(400, true), d(210), d(250), d(100, false, false)]; assert.equal(L.rustigsteDag(w), w[4]); assert.equal(L.rustigsteDag([d(1, true), d(1, false, false)]), null);
+  assert.equal(L.weekTekst('2027-01-04'), '4 t/m 10 januari'); assert.equal(L.weekTekst('2026-12-28'), '28 december t/m 3 januari');
+});
+
+test('een activiteit erbij zetten verandert de rest niet en komt na wat al klaar is', () => {
+  const h = [hond('a', 'jan'), hond('b', 'vri')], c = wereld(h), plan = L.maakVoorstel(c, kies(h, ['paardrijden']), [], '09:00'), nieuw = L.voegIn(c, plan, L.maakPrive(c.activiteiten.sporten), '09:00', 1);
+  assert.equal(nieuw.length, 3); assert.equal(nieuw[0], plan[0]); assert.deepEqual(nieuw.filter((b) => b.activiteitId !== 'sporten'), plan);
+});
+
 test('geen // midden in een regel en geen <? in de pagina: daar struikelt Apps Script over', () => {
   for (const [, code] of html().matchAll(/<script id="\w+">([\s\S]*?)<\/script>/g)) for (const regel of code.split('\n')) assert.ok(!regel.includes('//') || regel.trim().startsWith('//'), regel);
   assert.ok(!html().includes('<?'));

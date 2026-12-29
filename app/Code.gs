@@ -9,7 +9,7 @@
 // Eén tabblad per tabel. Soort: t = tekst, n = getal, b = ja/nee, l = lijst.
 var TABELLEN = {
   Klanten: { id: 't', naam: 't', adres: 't', telefoon: 't', km: 'n', notitie: 't', actief: 'b' },
-  Honden: { id: 't', klantId: 't', naam: 't', activiteitId: 't', vasteDagen: 'l', nietMet: 'l', eerstNaarHuis: 'b', nietInGroep: 'b', notitie: 't', actief: 'b' },
+  Honden: { id: 't', klantId: 't', naam: 't', activiteitId: 't', vasteDagen: 'l', nietMet: 'l', eerstNaarHuis: 'b', nietInGroep: 'b', tijdSoort: 't', tijd: 't', notitie: 't', actief: 'b' },
   Activiteiten: { id: 't', naam: 't', soort: 't', minuten: 'n', prijs: 'n', adres: 't', vasteDagen: 'l', doelen: 'l', actief: 'b' },
   Instellingen: { id: 't', waarde: 't' },
   Dagen: { id: 't', plan: 't' },
@@ -19,6 +19,12 @@ var TABELLEN = {
   },
   Gefactureerd: { id: 't', op: 't', bedrag: 'n' }
 };
+
+var ICOON = 'https://primary.jwwb.nl/public/l/c/h/temp-xnphoipykpxvetminelm/image-high-e8h34i.png' +
+  '?enable-io=true&crop=652%2C652%2Cx600%2Cy245%2Csafe&width=192&height=192&type=.png';
+
+// Ophogen als er kolommen bij komen; bestaande spreadsheets worden dan vanzelf aangevuld.
+var VERSIE = '2';
 
 // Tarieven zoals ze op de website staan; het laatste getal is het doel per week. Alles is in de app aan te passen.
 var START_ACTIVITEITEN = [
@@ -37,9 +43,12 @@ var START_INSTELLINGEN = {
 };
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('Dagplanner')
+  var pagina = HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Dogs&Co. planner')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  // Het logo van de website als icoon. Weigert Google het plaatje, dan werkt de app gewoon zonder.
+  try { pagina.setFaviconUrl(ICOON); } catch (e) { console.warn('Icoon niet gelukt: ' + e); }
+  return pagina;
 }
 
 /** Eén keer uitvoeren na het plakken: maakt de tabbladen en vraagt om toestemming. */
@@ -53,7 +62,7 @@ function installeren() {
 function api(naam, argumenten) {
   var functies = {
     laadAlles: laadAlles_, bewaar: bewaar_, bewaarHond: bewaarHond_, bewaarInstellingen: bewaarInstellingen_,
-    laadDag: laadDag_, bewaarDag: bewaarDag_, laadMomenten: laadMomenten_, vinkAf: vinkAf_, maakOngedaan: maakOngedaan_,
+    laadDag: laadDag_, laadDagen: laadDagen_, bewaarDag: bewaarDag_, laadMomenten: laadMomenten_, vinkAf: vinkAf_, maakOngedaan: maakOngedaan_,
     laadMaand: laadMaand_, zetGefactureerd: zetGefactureerd_,
     zoekAdressen: zoekAdressen_, route: route_
   };
@@ -68,8 +77,17 @@ function zorgVoorTabellen_() {
   var boek = SpreadsheetApp.getActiveSpreadsheet();
   Object.keys(TABELLEN).forEach(function (naam) {
     var blad = boek.getSheetByName(naam);
-    if (blad) return;
     var kolommen = Object.keys(TABELLEN[naam]);
+    if (blad) {
+      var kop = blad.getDataRange().getValues()[0].map(String).filter(String);
+      var extra = kolommen.filter(function (k) { return kop.indexOf(k) < 0; });
+      if (extra.length) {
+        if (kop.length + extra.length > blad.getMaxColumns()) blad.insertColumnsAfter(blad.getMaxColumns(), extra.length);
+        blad.getRange(1, kop.length + 1, blad.getMaxRows(), extra.length).setNumberFormat('@');
+        blad.getRange(1, kop.length + 1, 1, extra.length).setValues([extra]).setFontWeight('bold');
+      }
+      return;
+    }
     blad = boek.insertSheet(naam);
     // Tekstopmaak, anders maakt Google van "2027-01-07" en "09:00" een datum.
     blad.getRange(1, 1, blad.getMaxRows(), kolommen.length).setNumberFormat('@');
@@ -158,6 +176,11 @@ function nieuwId_(voorvoegsel) { return voorvoegsel + Utilities.getUuid().replac
 // ---------- Klanten, honden, activiteiten, instellingen ----------
 
 function laadAlles_() {
+  var eigenschappen = PropertiesService.getScriptProperties();
+  if (eigenschappen.getProperty('versie') !== VERSIE) {
+    opSlot_(zorgVoorTabellen_);
+    eigenschappen.setProperty('versie', VERSIE);
+  }
   var instellingen = {};
   Object.keys(START_INSTELLINGEN).forEach(function (k) { instellingen[k] = START_INSTELLINGEN[k]; });
   lees_('Instellingen').forEach(function (r) { instellingen[r.id] = r.waarde; });
@@ -207,8 +230,17 @@ function laadDag_(datum) {
   };
 }
 
+/** Alle opgegeven dagen in één keer, voor het weekoverzicht. */
+function laadDagen_(datums) {
+  var uit = {};
+  datums.forEach(function (d) { uit[d] = { plan: null, wandelingen: [] }; });
+  lees_('Dagen').forEach(function (d) { if (uit[d.id] && d.plan) uit[d.id].plan = JSON.parse(d.plan); });
+  lees_('Wandelingen').forEach(function (w) { if (uit[w.datum]) uit[w.datum].wandelingen.push(w); });
+  return uit;
+}
+
 function bewaarDag_(datum, plan) {
-  return opSlot_(function () { schrijf_('Dagen', [{ id: datum, plan: JSON.stringify(plan) }]); });
+  return opSlot_(function () { schrijf_('Dagen', [{ id: datum, plan: plan ? JSON.stringify(plan) : '' }]); });
 }
 
 /** Wanneer er iets voor zichzelf gepland of gedaan is, voor de weekdoelen. */

@@ -4,20 +4,27 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dagplanner</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<title>Dogs&amp;Co. planner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--den:#17352d;--den2:#2a4d43;--bal:#dbe64c;--ink:#14211d;--grijs:#51605a;--mist:#f1f4ec;--lijn:#d9dfd3;--rand:#7d8b84;--rood:#96390a;--roodvlak:#fdeadd}
+/* Huisstijl: groen van de website, crème, karamel en bijna-zwart uit het logo. */
+:root{color-scheme:light;--den:#195241;--den2:#2c6b57;--bal:#eeb073;--ink:#1b0b16;--grijs:#5f5358;--mist:#f8f0e6;--lijn:#e8ddcf;--rand:#867870;--rood:#a02a16;--roodvlak:#fde7e2;--hart:#c93b4e;--licht:#ecdfd0}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:#fff;color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif}
+body{background:#fff;color:var(--ink);font:16px/1.4 'Open Sans',system-ui,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #2f7fd6;outline-offset:2px}
 #app{min-height:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column}
-header{background:var(--den);color:#fff;padding:22px 20px 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+header{background:var(--den);color:#fff;padding:14px 20px 18px}
+.balk{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:14px}
+.merk{display:flex;align-items:center;gap:9px}
+.embleem{display:block;flex:none;width:44px;height:44px;background:url(data:image/webp;base64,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) center/contain no-repeat}
+.embleem.ruim{width:120px;height:120px;margin:0 auto 18px}
+.woord{display:block;width:112px;height:26px;background:url(data:image/webp;base64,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) left center/contain no-repeat}
 h1{margin:0;font-size:26px;line-height:1.1;font-weight:700}
-header p{margin:6px 0 0;font-size:15px;line-height:1.35;color:#d3ded4}
+header p{margin:6px 0 0;font-size:15px;line-height:1.35;color:var(--licht)}
 header .knoppen{display:flex;gap:8px;flex:none}
 header button,header .datum{width:44px;height:44px;border:0;border-radius:22px;background:var(--den2);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;position:relative}
 .datum input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
@@ -47,7 +54,7 @@ svg{flex:none}
 .vink small,.regel small{font-size:14px;color:var(--grijs);display:block}
 .vink select{width:56%;flex:none;font-size:15px;padding-inline:9px 4px}
 input[type=checkbox]{appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--rand);border-radius:8px;background:#fff;flex:none;cursor:pointer}
-input[type=checkbox]:checked{border-color:var(--den);background:var(--den) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dbe64c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E") center/20px no-repeat}
+input[type=checkbox]:checked{border-color:var(--den);background:var(--den) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f8f0e6' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E") center/20px no-repeat}
 input[type=checkbox]:disabled{opacity:.45}
 input:not([type=checkbox]),select,textarea{width:100%;min-height:44px;border:1.5px solid var(--rand);border-radius:11px;background:#fff;padding:8px 11px;font-size:16px}
 textarea{resize:vertical}
@@ -63,7 +70,7 @@ textarea{resize:vertical}
 .chips input:focus-visible+span{outline:3px solid #2f7fd6;outline-offset:2px}
 .regel{display:flex;align-items:center;gap:10px;min-height:56px;width:100%;border:0;border-bottom:1px solid var(--lijn);background:none;text-align:left;padding:8px 0}
 .regel>span:first-child{flex:1}
-dialog .vink select{flex:1;width:auto}dialog .vink label>span{width:34%}
+dialog .vink select{flex:1;width:auto}dialog .vink>.knop{width:34%;padding-left:0;justify-content:flex-start;text-align:left}
 .gebeurt{display:flex;gap:10px}
 .gebeurt time{width:46px;flex:none;padding-top:11px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 .gebeurt .doos{flex:1;background:var(--mist);border-radius:12px;padding:4px 6px 4px 12px;min-height:48px;display:flex;align-items:center;gap:6px;margin-bottom:6px}
@@ -76,9 +83,9 @@ dialog .vink select{flex:1;width:auto}dialog .vink label>span{width:34%}
 .gebeurt.sleept{position:relative;z-index:3}.gebeurt.sleept .doos{box-shadow:0 8px 22px rgba(12,31,26,.35)}
 .gebeurt.voor .doos{box-shadow:0 -4px 0 #2f7fd6}.gebeurt.na .doos{box-shadow:0 4px 0 #2f7fd6}
 .gebeurt.wandeling .doos{background:var(--den);color:#fff}
-.gebeurt.wandeling small{color:#d3ded4}.gebeurt.wandeling .rond,.gebeurt.wandeling :focus-visible{color:#fff}
+.gebeurt.wandeling small{color:var(--licht)}.gebeurt.wandeling .rond,.gebeurt.wandeling :focus-visible{color:#fff}
 .gebeurt.eerst .doos{background:var(--bal)}.gebeurt.eerst small{color:var(--ink)}
-.rijden{display:flex;align-items:center;gap:10px;margin:0 0 6px 70px;font-size:14px;color:var(--grijs);border-left:2px dashed #93a199;padding:2px 0 2px 12px}
+.rijden{display:flex;align-items:center;gap:10px;margin:0 0 6px 70px;font-size:14px;color:var(--grijs);border-left:2px dashed #b9a898;padding:2px 0 2px 12px}
 .keuze{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--mist);border-radius:13px;padding:4px}
 .keuze button{min-height:44px;border:0;border-radius:10px;background:none;font-size:15px;font-weight:500;padding:4px}
 .keuze button[aria-pressed=true]{background:var(--den);color:#fff;font-weight:700}
@@ -108,18 +115,28 @@ dialog>.kop h2{font-size:20px}
 .doel{display:flex;align-items:center;gap:12px;padding:8px 0;border:0;background:none;width:100%;text-align:left;min-height:52px}
 .doel+.doel{border-top:1px solid var(--lijn)}
 .doel>span:first-child{flex:1}.doel b{display:block;font-weight:600}.doel small{font-size:14px;color:var(--grijs);display:block}
-.harten{display:flex;gap:3px;color:#c92f5d}
+.harten{display:flex;gap:3px;color:var(--hart)}
 .feest{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0 4px}
-.feest svg{color:#c92f5d;animation:plop .5s ease-out}
+.feest svg{color:var(--hart);animation:plop .5s ease-out}
 .feest strong{font-size:24px;line-height:1.15}
 @keyframes plop{from{transform:scale(.3)}60%{transform:scale(1.18)}}
 .medailles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .medailles span{display:flex;align-items:center;gap:6px;background:var(--bal);border-radius:20px;padding:6px 12px 6px 8px;font-size:14px;font-weight:600}
+/* Weekoverzicht. De balkjes hebben een fellere stap van de huiskleuren, want die blijven ook dun uit elkaar te houden. */
+.weekdag{display:flex;gap:12px;width:100%;border:0;border-top:1px solid var(--lijn);background:none;text-align:left;padding:12px 0;min-height:64px}
+.weekdag .wd{width:34px;flex:none;text-align:center;line-height:1.2}.weekdag .wd b{display:block;font-size:20px}.weekdag .wd small{font-size:14px;color:var(--grijs)}
+.weekdag.nu .wd{background:var(--den);color:#fff;border-radius:10px;padding:5px 0;align-self:flex-start}.weekdag.nu .wd small{color:inherit}
+.weekdag .wat{flex:1;line-height:1.35}.weekdag .wat>b{display:block;font-weight:600}.weekdag .wat>small{display:block;font-size:14px;color:var(--grijs)}.weekdag .wat>small.mis{color:var(--rood)}
+.weekdag .eind{flex:none;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.weekdag .eind small{display:block;font-size:14px;font-weight:400;color:var(--grijs)}
+.last{display:flex;gap:2px;height:8px;margin-top:8px}.last i{display:block;height:8px}.last i:last-child{border-radius:0 4px 4px 0}
+.werk{background:#1a7f5c}.eigen{background:#c9731f}.last.schets{opacity:.5}
+.legenda{display:flex;gap:16px;font-size:14px;color:var(--grijs)}.legenda span{display:flex;align-items:center;gap:6px}.legenda i{width:12px;height:12px;border-radius:3px}
+.tip+.tip{border-top:1px solid var(--lijn);margin-top:12px;padding-top:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div id="app"><p class="laden">De planner wordt geladen…</p></div>
+<div id="app"><p class="laden"><i class="embleem ruim"></i>De planner wordt geladen…</p></div>
 <dialog id="blad" aria-labelledby="bladtitel"></dialog>
 <div id="melding" role="status"></div>
 
@@ -139,6 +156,7 @@ const L = (() => {
   const dagCode = (d) => DAGEN[opDatum(d).getDay()];
   const dagNaam = (d) => DAGNAMEN[opDatum(d).getDay()];
   const datumTekst = (d) => `${dagCode(d)} ${opDatum(d).getDate()} ${MAANDEN[opDatum(d).getMonth()]}`;
+  const weekTekst = (d) => { const b = plusDagen(d, 6), kort = (x) => datumTekst(x).slice(3); return `${d.slice(5, 7) === b.slice(5, 7) ? opDatum(d).getDate() : kort(d)} t/m ${kort(b)}`; };
   const maandTekst = (m) => `${MAANDEN[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
   const min = (t) => { const [u, m] = String(t || '0:0').split(':').map(Number); return u * 60 + (m || 0); };
   const tijd = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m) % 60).padStart(2, '0')}`;
@@ -196,19 +214,35 @@ const L = (() => {
 
   // ---------- Rondes ----------
   const botsen = (a, b) => a.nietMet.includes(b.id) || b.nietMet.includes(a.id);
+  const WENS = { om: 'Ophalen rond', voor: 'Ophalen vóór', thuis: 'Weer thuis vóór' };
+  // Zoveel minuten mag 'rond' ernaast zitten.
+  const SPELING = 15;
+  const heeftWens = (h) => !!(h?.tijdSoort && h.tijd);
+  /** Tussen welke minuten van de dag een hond opgehaald moet worden, of null als het niet uitmaakt. */
+  function venster(h, minuten) {
+    if (!heeftWens(h)) return null;
+    const t = min(h.tijd);
+    return h.tijdSoort === 'om' ? [t, t] : [0, h.tijdSoort === 'voor' ? t : t - minuten - 15];
+  }
+  /** Samen in één ronde: geen ruzie, en de ophaaltijden liggen hoogstens een half uur uit elkaar. */
+  function kanSamen(a, b, minuten) {
+    if (botsen(a, b)) return false;
+    const p = venster(a, minuten), q = venster(b, minuten);
+    return !p || !q || Math.max(p[0], q[0]) - Math.min(p[1], q[1]) <= 30;
+  }
   const adresVan = (ctx, klantId) => ctx.klanten[klantId]?.adres || '';
   const klantenVan = (ctx, honden) => [...new Set(honden.map((h) => ctx.honden[h]?.klantId).filter(Boolean))];
 
   /** Verdeelt honden over zo min mogelijk groepen zonder ruzie en binnen het maximum. */
-  function verdeel(honden, max) {
+  function verdeel(honden, max, minuten = 60) {
     const eenheden = [];
     for (const h of honden) {
-      const huis = eenheden.find((e) => e[0].klantId === h.klantId && e.length < max && e.every((x) => !botsen(x, h)));
+      const huis = eenheden.find((e) => e[0].klantId === h.klantId && e.length < max && e.every((x) => kanSamen(x, h, minuten)));
       if (huis) huis.push(h); else eenheden.push([h]);
     }
-    const last = (e) => honden.filter((x) => e.some((y) => x !== y && botsen(x, y))).length;
+    const last = (e) => honden.filter((x) => e.some((y) => x !== y && !kanSamen(x, y, minuten))).length;
     eenheden.sort((a, b) => last(b) - last(a) || b.length - a.length);
-    const past = (g, e) => g.length + e.length <= max && g.every((x) => e.every((y) => !botsen(x, y)));
+    const past = (g, e) => g.length + e.length <= max && g.every((x) => e.every((y) => kanSamen(x, y, minuten)));
     let stappen = 0;
     const probeer = (n, groepen, k) => {
       if (n === eenheden.length) return groepen;
@@ -243,9 +277,9 @@ const L = (() => {
       const honden = Object.keys(keuze).filter((id) => keuze[id] === act.id && ctx.honden[id]).map((id) => ctx.honden[id]);
       const groepen = [];
       if (act.soort === 'groep') {
-        groepen.push(...honden.filter((h) => h.nietInGroep).map((h) => [h]), ...groepeerOpBuurt(ctx, act, verdeel(honden.filter((h) => !h.nietInGroep), ctx.inst.max)));
+        groepen.push(...honden.filter((h) => h.nietInGroep).map((h) => [h]), ...groepeerOpBuurt(ctx, act, verdeel(honden.filter((h) => !h.nietInGroep), ctx.inst.max, act.minuten)));
       } else {
-        for (const klant of new Set(honden.map((h) => h.klantId))) groepen.push(...verdeel(honden.filter((h) => h.klantId === klant), ctx.inst.max));
+        for (const klant of new Set(honden.map((h) => h.klantId))) groepen.push(...verdeel(honden.filter((h) => h.klantId === klant), ctx.inst.max, act.minuten));
       }
       for (const g of groepen) if (g.length) rondes.push(maakRonde(ctx, act, g.map((h) => h.id)));
     }
@@ -275,13 +309,15 @@ const L = (() => {
     return uit;
   }
 
+  const eerstWeg = (ctx, blok) => new Set(blok.honden.filter((h) => ctx.honden[h]?.eerstNaarHuis).map((h) => ctx.honden[h].klantId));
+  const magThuis = (eerst, r) => { let gewoon = false; for (const k of r) { if (!eerst.has(k)) gewoon = true; else if (gewoon) return false; } return true; };
+
   /** Beste ophaal- en thuisbrengvolgorde, per mogelijke eerste en laatste stop. */
   function opties(ctx, blok) {
     if (blok.type !== 'ronde') { const p = [{ adres: blok.plek || ctx.inst.thuis, kosten: 0 }]; return { heen: p, terug: p }; }
     const klanten = klantenVan(ctx, blok.honden), d = (a, b) => schat(ctx, a === null ? blok.plek : adresVan(ctx, a), b === null ? blok.plek : adresVan(ctx, b));
-    const eerst = new Set(blok.honden.filter((h) => ctx.honden[h]?.eerstNaarHuis).map((h) => ctx.honden[h].klantId));
+    const eerst = eerstWeg(ctx, blok), mag = (r) => magThuis(eerst, r);
     const lengte = (r) => r.slice(1).reduce((s, x, i) => s + d(r[i], x), 0);
-    const mag = (r) => { let gewoon = false; for (const k of r) { if (!eerst.has(k)) gewoon = true; else if (gewoon) return false; } return true; };
     const kandidaten = klanten.length <= 6 ? [...volgordes(klanten)]
       : klanten.map((k) => [k, ...dichtstbij(klanten.filter((x) => x !== k), k, d)]);
     const beste = (lijst, kosten, plek) => {
@@ -308,21 +344,14 @@ const L = (() => {
       if (!memo.has(s)) memo.set(s, overgang(ctx, a ? o.get(a).terug : begin, b ? o.get(b).heen : eind));
       return memo.get(s);
     };
-    const werk = (b) => b.minuten + (b.type === 'ronde' ? 2 * klantenVan(ctx, b.honden).length * ctx.inst.stop : 0);
-    const kosten = (rij) => {
-      let t = startTijd, laat = 0, reis = 0, vorig = null;
-      for (const b of rij) {
-        const r = stap(vorig, b).kosten / 60; t += r; reis += r;
-        if (b.vast) { laat += Math.max(0, t - min(b.vast)); t = Math.max(t, min(b.vast)); }
-        t += werk(b); vorig = b;
-      }
-      const r = stap(vorig, null).kosten / 60;
-      return t + r + 100 * laat + 0.5 * (reis + r);
-    };
+    const metStops = (rij) => rij.map((b, i) => b.type !== 'ronde' ? b : { ...b, ophalen: stap(rij[i - 1] || null, b).in.volgorde, thuis: stap(b, rij[i + 1] || null).uit.volgorde });
+    const kosten = (rij) => dagKosten(ctx, metStops(rij), startTijd, startAdres);
+    // Met tijdafspraken zegt de kortste route nog niet alles: dan ook de beste andere volgordes op de klok uitwerken.
+    const top = [], heeftAfspraak = blokken.some((b) => b.type === 'ronde' && b.honden.some((h) => heeftWens(ctx.honden[h])));
     let beste = blokken;
     if (blokken.length <= 7) {
       let laagst = Infinity;
-      for (const rij of volgordes(blokken)) { const k = kosten(rij); if (k < laagst - 1e-6) { laagst = k; beste = rij; } }
+      for (const rij of volgordes(blokken)) { const k = kosten(rij); if (heeftAfspraak) top.push([k, rij]); if (k < laagst - 1e-6) { laagst = k; beste = rij; } }
     } else {
       beste = [];
       for (const b of blokken) {
@@ -336,6 +365,45 @@ const L = (() => {
       b.ophalen = [...stap(beste[i - 1] || null, b).in.volgorde];
       b.thuis = [...stap(b, beste[i + 1] || null).uit.volgorde];
     });
+    if (!heeftAfspraak) return beste;
+    let laagst = Infinity, uit = beste;
+    for (const rij of [beste, ...top.sort((a, b) => a[0] - b[0]).slice(1, 12).map((x) => x[1])]) {
+      const proef = metStops(rij).map((b) => ({ ...b }));
+      for (let keer = 0; keer < 2; keer++) for (const b of proef) verfijn(ctx, proef, b, startTijd, startAdres);
+      const k = dagKosten(ctx, proef, startTijd, startAdres);
+      if (k < laagst - 1e-6) { laagst = k; uit = proef; }
+    }
+    return uit;
+  }
+
+  /** Hoe onhandig een dag is, in minuten: rijden, wachten, en vooral te laat komen. */
+  function dagKosten(ctx, blokken, start, adres) {
+    const t = tijdlijn({ ...ctx, benen: {} }, blokken, start, { licht: true, adres });
+    return 100 * t.laat + t.wacht + 1.5 * t.ruw + t.naast;
+  }
+
+  /** Zijn er tijdafspraken in een ronde, dan elke stopvolgorde proberen op de klok in plaats van alleen op afstand. */
+  function verfijn(ctx, blokken, blok, start, adres) {
+    if (blok.type !== 'ronde' || !blok.honden.some((h) => heeftWens(ctx.honden[h])) || blok.ophalen.length > 6) return;
+    const eerst = eerstWeg(ctx, blok);
+    for (const soort of ['ophalen', 'thuis']) {
+      let beste = blok[soort], laagst = dagKosten(ctx, blokken, start, adres);
+      for (const r of volgordes([...beste])) {
+        if (soort === 'thuis' && !magThuis(eerst, r)) continue;
+        blok[soort] = r; const k = dagKosten(ctx, blokken, start, adres);
+        if (k < laagst - 1e-6) { laagst = k; beste = r; }
+      }
+      blok[soort] = [...beste];
+    }
+  }
+
+  /** Zet één onderdeel op de handigste plek in een route die er al ligt, na de eerste `vanaf` onderdelen. */
+  function voegIn(ctx, blokken, blok, start, vanaf = 0) {
+    let beste = null, laagst = Infinity;
+    for (let i = vanaf; i <= blokken.length; i++) {
+      const r = [...blokken.slice(0, i), blok, ...blokken.slice(i)], k = dagKosten(ctx, r, start);
+      if (k < laagst - 1e-6) { laagst = k; beste = r; }
+    }
     return beste;
   }
 
@@ -347,7 +415,7 @@ const L = (() => {
       if (!memo.has(s)) { const o = opties(ctx, maakRonde(ctx, act, honden.map((h) => h.id))); memo.set(s, overgang(ctx, thuis, o.heen).kosten + overgang(ctx, o.terug, thuis).kosten); }
       return memo.get(s);
     };
-    const mag = (g) => g.length > 0 && g.length <= ctx.inst.max && g.every((a, i) => g.slice(i + 1).every((b) => !botsen(a, b)));
+    const mag = (g) => g.length > 0 && g.length <= ctx.inst.max && g.every((a, i) => g.slice(i + 1).every((b) => kanSamen(a, b, act.minuten)));
     const huizen = (g) => [...new Set(g.map((h) => h.klantId))].map((k) => g.filter((h) => h.klantId === k));
     let uit = groepen.map((g) => [...g]);
     for (let ronde = 0; ronde < 40; ronde++) {
@@ -368,13 +436,16 @@ const L = (() => {
   function maakVoorstel(ctx, keuze, klaar, start) {
     const prive = keuze.prive.map((id) => ctx.activiteiten[id]).filter(Boolean).map(maakPrive);
     for (const p of prive) if (keuze.vast?.[p.activiteitId]) p.vast = keuze.vast[p.activiteitId];
-    const nieuw = [...maakRondes(ctx, keuze.honden), ...prive];
-    const voor = klaar.length ? tijdlijn(ctx, klaar, start, false) : null;
+    return rangschik(ctx, klaar, [...maakRondes(ctx, keuze.honden), ...prive], start);
+  }
+  /** Zoekt de beste volgorde voor onderdelen die er al zijn; wat klaar is blijft vooraan. */
+  function rangschik(ctx, klaar, nieuw, start) {
+    const voor = klaar.length ? tijdlijn(ctx, klaar, start, { naarHuis: false }) : null;
     return [...klaar, ...besteVolgorde(ctx, nieuw, voor ? voor.einde : min(start), voor ? voor.hier : '')];
   }
 
   /** Na een wijziging in één ronde: alleen die ronde opnieuw ordenen, de rest blijft staan. */
-  function herorden(ctx, blokken, blok) {
+  function herorden(ctx, blokken, blok, start) {
     if (!blok.honden.length) { blok.ophalen = []; blok.thuis = []; return; }
     const i = blokken.indexOf(blok), rand = (b, laatste) => {
       if (!b) return [{ adres: ctx.inst.thuis, kosten: 0 }];
@@ -384,16 +455,38 @@ const L = (() => {
     const o = opties(ctx, blok);
     blok.ophalen = [...overgang(ctx, rand(blokken[i - 1], true), o.heen).in.volgorde];
     blok.thuis = [...overgang(ctx, o.terug, rand(blokken[i + 1], false)).uit.volgorde];
+    if (start) verfijn(ctx, blokken, blok, start);
   }
 
   // ---------- Tijdlijn ----------
-  function tijdlijn(ctx, blokken, start, naarHuis = true) {
-    let t = min(start), hier = ctx.inst.thuis, rijden = 0; const rijen = [], begin = t;
+  /**
+   * Loopt de dag af en geeft elke rit en stop met de tijd erbij. `licht` slaat de regels over, voor het vergelijken
+   * van veel volgordes. `wensen` zijn de tijdafspraken die niet lukken.
+   */
+  function tijdlijn(ctx, blokken, start, { naarHuis = true, licht = false, adres = '' } = {}) {
+    const begin = typeof start === 'number' ? start : min(start), rijen = [], wensen = [];
+    let t = begin, hier = adres || ctx.inst.thuis, rijden = 0, ruw = 0, laat = 0, wacht = 0, naast = 0;
     const rij = (naar, blokId, vooraf) => {
       if (!naar) return;
-      const m = vooraf ?? reisMinuten(ctx, hier, naar, t);
-      if (m) { rijen.push({ soort: 'rijden', tijd: t, min: m, van: hier, naar, blokId, geschat: !bekend(ctx, hier, naar) }); t += m; rijden += m; }
+      const m = vooraf ?? reisMinuten(ctx, hier, naar, t); ruw += schat(ctx, hier, naar) / 60;
+      if (m) { if (!licht) rijen.push({ soort: 'rijden', tijd: t, min: m, van: hier, naar, blokId, geschat: !bekend(ctx, hier, naar) }); t += m; rijden += m; }
       hier = naar;
+    };
+    const vrij = (m, blokId) => { if (m > 0) { if (!licht) rijen.push({ soort: 'vrij', tijd: t, min: m, blokId }); t += m; wacht += m; } };
+    const mis = (h, soort, blokId) => {
+      const x = ctx.honden[h]; if (!heeftWens(x) || (soort === 'brengen') !== (x.tijdSoort === 'thuis')) return;
+      const over = t - min(x.tijd), fout = Math.max(0, x.tijdSoort === 'om' ? Math.abs(over) - SPELING : over);
+      laat += fout; if (x.tijdSoort === 'om') naast += Math.min(SPELING, Math.abs(over)); if (fout) wensen.push({ hondId: h, soort: x.tijdSoort, tijd: x.tijd, wordt: t, blokId });
+    };
+    /** Hoeveel later een ronde moet beginnen om een hond niet te vroeg op te halen. */
+    const teVroeg = (b) => {
+      let u = t, plek = hier, ruimte = Infinity;
+      for (const k of b.ophalen) {
+        u += reisMinuten(ctx, plek, adresVan(ctx, k), u); plek = adresVan(ctx, k) || plek;
+        for (const h of b.honden) { const x = ctx.honden[h]; if (x?.klantId === k && heeftWens(x) && x.tijdSoort === 'om') ruimte = Math.min(ruimte, min(x.tijd) - u); }
+        u += ctx.inst.stop;
+      }
+      return ruimte === Infinity ? 0 : Math.max(0, ruimte);
     };
     for (const b of blokken) {
       const eerste = b.type === 'ronde' ? adresVan(ctx, b.ophalen[0]) : b.plek;
@@ -401,24 +494,38 @@ const L = (() => {
       if (b.vast) {
         const vast = min(b.vast);
         vooraf = eerste ? reisMinuten(ctx, hier, eerste, Math.max(t, vast - 15)) : 0;
-        if (t + vooraf < vast) { rijen.push({ soort: 'vrij', tijd: t, min: vast - vooraf - t, blokId: b.id }); t = vast - vooraf; }
-        teLaat = Math.max(0, t + vooraf - vast);
-      }
+        vrij(vast - vooraf - t, b.id);
+        teLaat = Math.max(0, t + vooraf - vast); laat += teLaat;
+      } else if (b.type === 'ronde') vrij(teVroeg(b), b.id);
       rij(eerste, b.id, vooraf);
-      if (b.type === 'prive') { rijen.push({ soort: 'prive', tijd: t, min: b.minuten, blokId: b.id, adres: b.plek, teLaat }); t += b.minuten; continue; }
+      if (b.type === 'prive') { if (!licht) rijen.push({ soort: 'prive', tijd: t, min: b.minuten, blokId: b.id, adres: b.plek, teLaat }); t += b.minuten; continue; }
       const stop = (soort) => (k, n) => {
         rij(adresVan(ctx, k), b.id);
         const honden = b.honden.filter((h) => ctx.honden[h]?.klantId === k);
-        rijen.push({ soort, tijd: t, min: ctx.inst.stop, blokId: b.id, klantId: k, honden, adres: adresVan(ctx, k), teLaat: soort === 'ophalen' && n === 0 ? teLaat : 0, eerst: soort === 'brengen' && honden.some((h) => ctx.honden[h].eerstNaarHuis) });
+        honden.forEach((h) => mis(h, soort, b.id));
+        if (!licht) rijen.push({ soort, tijd: t, min: ctx.inst.stop, blokId: b.id, klantId: k, honden, adres: adresVan(ctx, k), teLaat: soort === 'ophalen' && n === 0 ? teLaat : 0, eerst: soort === 'brengen' && honden.some((h) => ctx.honden[h].eerstNaarHuis) });
         t += ctx.inst.stop;
       };
       b.ophalen.forEach(stop('ophalen'));
       rij(b.plek, b.id);
-      rijen.push({ soort: 'wandelen', tijd: t, min: b.minuten, blokId: b.id, adres: b.plek }); t += b.minuten;
+      if (!licht) rijen.push({ soort: 'wandelen', tijd: t, min: b.minuten, blokId: b.id, adres: b.plek });
+      t += b.minuten;
       b.thuis.forEach(stop('brengen'));
     }
-    if (naarHuis && blokken.length) { rij(ctx.inst.thuis, null); rijen.push({ soort: 'einde', tijd: t }); }
-    return { rijen, einde: t, totaal: t - begin, rijden, hier };
+    if (naarHuis && blokken.length) { rij(ctx.inst.thuis, null); if (!licht) rijen.push({ soort: 'einde', tijd: t }); }
+    return { rijen, einde: t, totaal: t - begin, rijden, hier, wensen, laat, wacht, ruw, naast };
+  }
+
+  /** Hoeveel een dag om het lijf heeft: werk is honden plus rijden, vrije tussentijd telt niet mee. */
+  function dagLast(ctx, blokken, start) {
+    const t = tijdlijn(ctx, blokken, start), prive = blokken.filter((b) => b.type === 'prive').reduce((s, b) => s + b.minuten, 0);
+    return { einde: t.einde, eigen: prive, werk: t.totaal - t.wacht - prive, vol: t.totaal - t.wacht };
+  }
+  /** De rustigste dag voor een activiteit, liever niet pal naast een dag waarop die al staat. */
+  function rustigsteDag(dagen) {
+    let keus = null, laagst = Infinity;
+    dagen.forEach((d, i) => { if (!d.mag || d.heeft) return; const k = d.vol + (dagen[i - 1]?.heeft || dagen[i + 1]?.heeft ? 90 : 0); if (k < laagst) { laagst = k; keus = d; } });
+    return keus;
   }
 
   // ---------- Afvinken en maandoverzicht ----------
@@ -504,9 +611,9 @@ const L = (() => {
   const kopieerTekst = (k) => k.posten.map((p) => `${p.naam}: ${p.aantal} x ${euro(p.prijs)} = ${euro(p.bedrag)}`).concat(`Totaal: ${euro(k.totaal)}`).join('\n');
 
   return {
-    DAGEN, STATUS, getal, euro, naarDatum, plusDagen, plusMaanden, dagCode, dagNaam, datumTekst, maandTekst, min, tijd, duur, norm, feestdag, isWeekend, toeslagDag,
+    DAGEN, STATUS, getal, euro, naarDatum, plusDagen, plusMaanden, dagCode, dagNaam, datumTekst, weekTekst, maandTekst, min, tijd, duur, norm, feestdag, isWeekend, toeslagDag,
     maakCtx, schat, reisMinuten, botsen, adresVan, klantenVan, verdeel, maakRonde, maakPrive, maakRondes, waarschuwingen, besteVolgorde, maakVoorstel, herorden,
-    tijdlijn, maakRegels, maandoverzicht, kopieerTekst, maandag, doelIn, zetDoel, doelStand, reeks
+    tijdlijn, maakRegels, maandoverzicht, kopieerTekst, maandag, doelIn, zetDoel, doelStand, reeks, WENS, heeftWens, kanSamen, voegIn, rangschik, dagLast, rustigsteDag
   };
 })();
 </script>
@@ -525,7 +632,7 @@ const PADEN = {
 };
 const ic = (n, s = 22) => h`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${PADEN[n]}"/></svg>`;
 const HART = 'M12 20.300C5.500 15.800 3 12.600 3 9.100A4.900 4.900 0 0 1 12 6.300a4.900 4.900 0 0 1 9 2.800c0 3.500-2.500 6.700-9 11.200z';
-const hart = (soort, s = 24) => h`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${soort === 'vol' ? 'currentColor' : soort === 'half' ? '#f6cfdb' : 'none'}" stroke="${soort === 'leeg' ? '#8b9891' : 'currentColor'}" stroke-width="1.800" stroke-linejoin="round" ${soort === 'leeg' && h`stroke-dasharray="3 2.500"`}><path d="${HART}"/></svg>`;
+const hart = (soort, s = 24) => h`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${soort === 'vol' ? 'currentColor' : soort === 'half' ? '#f4cdd1' : 'none'}" stroke="${soort === 'leeg' ? '#a08f84' : 'currentColor'}" stroke-width="1.800" stroke-linejoin="round" ${soort === 'leeg' && h`stroke-dasharray="3 2.500"`}><path d="${HART}"/></svg>`;
 const blij = (s) => h`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="${HART}" fill="currentColor"/><path d="M8.800 9.200v.9M15.200 9.200v.9M8.600 12.600c1.700 2.400 5.100 2.400 6.800 0" fill="none" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/></svg>`;
 const medaille = (s = 22) => h`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3l4 6 4-6M6.500 15.500a5.500 5.500 0 1 0 11 0a5.500 5.500 0 1 0-11 0M10.200 15.600l1.300 1.300 2.400-2.700"/></svg>`;
 const let_ = (teksten) => teksten.length > 0 && h`<div class="let">${ic('let', 20)}<div>${teksten.map((t) => h`<p>${t}</p>`)}</div></div>`;
@@ -536,17 +643,18 @@ const namen = (lijst) => lijst.length < 2 ? lijst.join('') : lijst.slice(0, -1).
 const vandaag = () => L.naarDatum(new Date());
 
 // ---------- Staat ----------
-const S = { tab: 'plannen', datum: vandaag(), maand: vandaag().slice(0, 7), alles: null, dagen: {}, maandData: null, momenten: [], keuzes: {}, concept: {}, plekken: {}, benen: {}, reisFout: '', blad: null };
+const S = { tab: 'plannen', datum: vandaag(), maand: vandaag().slice(0, 7), alles: null, dagen: {}, maandData: null, momenten: [], keuzes: {}, concept: {}, plekken: {}, benen: {}, schetsen: {}, reisFout: '', blad: null };
 const dag = () => S.dagen[S.datum];
-const ctx = () => L.maakCtx(S.alles, S.datum, S.plekken, S.benen);
+const ctx = (datum = S.datum) => L.maakCtx(S.alles, datum, S.plekken, S.benen);
 const inst = () => S.alles.instellingen;
 const actief = (lijst) => lijst.filter((x) => x.actief).sort((a, b) => a.naam.localeCompare(b.naam));
 const act = (id) => S.alles.activiteiten.find((a) => a.id === id);
 const hond = (id) => S.alles.honden.find((x) => x.id === id);
 const klant = (id) => S.alles.klanten.find((x) => x.id === id);
 const wandelHonden = () => actief(S.alles.honden).filter((x) => klant(x.klantId)?.actief);
-const isKlaar = (b) => b.type === 'prive' ? !!b.gedaan : dag().wandelingen.some((w) => w.blokId === b.id);
+const isKlaar = (b, d = dag()) => b.type === 'prive' ? !!b.gedaan : d.wandelingen.some((w) => w.blokId === b.id);
 const blok = (id) => dag().plan?.blokken.find((b) => b.id === id);
+const wensKort = (x) => L.heeftWens(x) ? `${L.WENS[x.tijdSoort].toLowerCase()} ${x.tijd}` : '';
 const hondNamen = (b) => namen(b.honden.map((id) => hond(id)?.naam || '?'));
 
 /** Alles wat voor zichzelf gepland of gedaan is; dagen die open zijn geweest tellen zoals ze nu op het scherm staan. */
@@ -572,8 +680,8 @@ async function doe(werk, bezig) {
 
 // Een dagplan wordt kort na de laatste wijziging bewaard, altijd in volgorde.
 const teBewaren = new Map(); let bewaarTimer, bewaarRij = Promise.resolve();
-function bewaarPlan() {
-  teBewaren.set(S.datum, kloon(dag().plan)); clearTimeout(bewaarTimer); bewaarTimer = setTimeout(spoelDoor, 700);
+function bewaarPlan(datum = S.datum) {
+  teBewaren.set(datum, kloon(S.dagen[datum].plan)); clearTimeout(bewaarTimer); bewaarTimer = setTimeout(spoelDoor, 700);
 }
 function spoelDoor() {
   clearTimeout(bewaarTimer);
@@ -596,8 +704,18 @@ document.addEventListener('visibilitychange', () => {
 
 async function laadDag() {
   const datum = S.datum;
-  if (S.dagen[datum]) return;
+  if (S.dagen[datum]) { if (S.tab === 'route') haalReistijden(); return; }
   await doe(async () => { S.dagen[datum] = await api('laadDag', datum); teken(); haalReistijden(); });
+}
+const weekDagen = () => Array.from({ length: 7 }, (_, i) => L.plusDagen(L.maandag(S.datum), i));
+/** Haalt de hele week op, met de plek van alle adressen, zodat ook dagen zonder route een schets krijgen. */
+async function laadWeek() {
+  const week = L.maandag(S.datum), mist = weekDagen().filter((d) => !S.dagen[d]); teken();
+  await doe(async () => {
+    if (mist.length) { const r = await api('laadDagen', mist); for (const d of mist) if (!S.dagen[d]) S.dagen[d] = r[d]; }
+    await metPlekken(routeAdressen([...actief(S.alles.activiteiten).map((a) => ({ plek: a.adres })), { honden: wandelHonden().map((x) => x.id) }]));
+    S.weekKlaar = week; if (S.tab === 'week') teken();
+  });
 }
 async function laadMaand() {
   const maand = S.maand; S.maandData = null; teken();
@@ -605,7 +723,7 @@ async function laadMaand() {
 }
 async function zoekPlekken(adressen) {
   const nieuw = [...new Set(adressen)].filter((a) => a && !(a in S.plekken));
-  if (nieuw.length) Object.assign(S.plekken, await api('zoekAdressen', nieuw));
+  if (nieuw.length) { Object.assign(S.plekken, await api('zoekAdressen', nieuw)); S.schetsen = {}; }
 }
 /** Haalt de echte rijtijden op voor de route zoals die er nu staat. */
 async function haalReistijden() {
@@ -618,41 +736,69 @@ async function haalReistijden() {
     benen.forEach((b, i) => { if (b) S.benen[keten[i] + '>' + keten[i + 1]] = b; });
     S.reisFout = benen.some((b) => !b) ? 'Google Maps kon niet elk stuk berekenen. Kloppen alle adressen? De tijden met een * zijn geschat.' : '';
   } catch (e) { console.error(e); S.reisFout = 'Google Maps is nu niet bereikbaar. De tijden met een * zijn geschat.'; }
-  if (S.datum === datum && S.tab === 'route') teken();
+  if (S.datum === datum && (S.tab === 'route' || S.tab === 'week')) teken();
 }
 
 // ---------- Tekenen ----------
 const TABS = [['plannen', 'Plannen'], ['route', 'Route'], ['afvinken', 'Afvinken'], ['maand', 'Maand'], ['beheer', 'Beheer']];
-const kop = (titel, sub, knoppen) => h`<header><div><h1>${titel}</h1><p>${sub}</p></div>${knoppen}</header>`;
+const kop = (titel, sub, knoppen) => h`<header><div class="balk"><span class="merk" role="img" aria-label="Dogs&amp;Co."><i class="embleem"></i><i class="woord"></i></span>${knoppen}</div><h1>${titel}</h1><p>${sub}</p></header>`;
+const dagWeek = () => h`<div class="keuze" role="group" aria-label="Weergave">${[['plannen', 'Dag'], ['week', 'Week']].map(([id, t]) => h`<button type="button" id="zicht-${id}" data-a="tab" data-tab="${id}" aria-pressed="${S.tab === id}">${t}</button>`)}</div>`;
 const dagKnoppen = () => h`<div class="knoppen"><button type="button" id="dag-terug" data-a="dag" data-n="-1" aria-label="Vorige dag">${ic('links')}</button>
   <label class="datum">${ic('plannen')}<input type="date" id="kies-datum" data-c="datum" value="${S.datum}" aria-label="Kies een datum"></label>
   <button type="button" id="dag-verder" data-a="dag" data-n="1" aria-label="Volgende dag">${ic('rechts')}</button></div>`;
-const hoofdletter = (s) => s[0].toUpperCase() + s.slice(1);
+const hoofdletter = (s) => s && s[0].toUpperCase() + s.slice(1);
 
 function teken() {
   const had = document.activeElement?.id, y = scrollY;
-  const inhoud = !S.alles ? h`<p class="laden">De planner wordt geladen…</p>` : schermen[S.tab]();
-  $('#app').innerHTML = h`${inhoud}<nav aria-label="Hoofdmenu">${TABS.map(([id, t]) => h`<button type="button" id="tab-${id}" data-a="tab" data-tab="${id}" ${S.tab === id && h`aria-current="page"`}>${ic(id)}<span>${t}</span></button>`)}</nav>`.html;
+  const inhoud = !S.alles ? h`<p class="laden"><i class="embleem ruim"></i>De planner wordt geladen…</p>` : schermen[S.tab]();
+  $('#app').innerHTML = h`${inhoud}<nav aria-label="Hoofdmenu">${TABS.map(([id, t]) => h`<button type="button" id="tab-${id}" data-a="tab" data-tab="${id}" ${(S.tab === id || (id === 'plannen' && S.tab === 'week')) && h`aria-current="page"`}>${ic(id)}<span>${t}</span></button>`)}</nav>`.html;
   if (had && !$('#blad').open) document.getElementById(had)?.focus({ preventScroll: true });
   scrollTo(0, y);
 }
 
 /** Wat er aangevinkt staat: uit het plan van die dag, of anders de vaste dagen. */
-function keuze() {
-  if (S.keuzes[S.datum]) return S.keuzes[S.datum];
-  const k = { honden: {}, prive: [], vast: {}, start: inst().start }, plan = dag().plan;
+function keuze(datum = S.datum) {
+  if (S.keuzes[datum]) return S.keuzes[datum];
+  const k = { honden: {}, prive: [], vast: {}, start: inst().start }, d = S.dagen[datum], plan = d.plan;
   if (plan) {
     k.start = plan.start;
     for (const b of plan.blokken) {
-      if (isKlaar(b)) continue;
+      if (isKlaar(b, d)) continue;
       if (b.type === 'prive') { k.prive.push(b.activiteitId); if (b.vast) k.vast[b.activiteitId] = b.vast; } else b.honden.forEach((x) => { k.honden[x] = b.activiteitId; });
     }
   } else {
-    const code = L.dagCode(S.datum);
+    const code = L.dagCode(datum);
     for (const x of wandelHonden()) if (x.vasteDagen.includes(code) && act(x.activiteitId) && !(x.nietInGroep && act(x.activiteitId).soort === 'groep')) k.honden[x.id] = x.activiteitId;
     for (const a of actief(S.alles.activiteiten)) if (a.soort === 'prive' && a.vasteDagen.includes(code)) k.prive.push(a.id);
   }
-  return (S.keuzes[S.datum] = k);
+  return (S.keuzes[datum] = k);
+}
+
+// ---------- Week ----------
+/** De route zoals die eruit zou zien met wat er die dag aangevinkt staat. Wordt pas bewaard als ze erom vraagt. */
+function schets(datum) {
+  const k = keuze(datum), sleutel = JSON.stringify(k);
+  if (S.schetsen[datum]?.sleutel !== sleutel) S.schetsen[datum] = { sleutel, plan: { start: k.start, blokken: L.maakVoorstel(ctx(datum), k, [], k.start) } };
+  return S.schetsen[datum].plan;
+}
+const kanNog = (datum) => datum > vandaag() || (datum === vandaag() && new Date().getHours() < 12);
+function weekDag(datum) {
+  const d = S.dagen[datum], plan = d.plan || (datum >= vandaag() ? schets(datum) : { start: inst().start, blokken: [] }), c = ctx(datum), t = L.tijdlijn(c, plan.blokken, plan.start);
+  const honden = [...new Set(plan.blokken.flatMap((b) => b.honden || []))].map((x) => hond(x)?.naam || '?'), prive = plan.blokken.filter((b) => b.type === 'prive');
+  return {
+    datum, gepland: !!d.plan, plan, honden, rondes: plan.blokken.filter((b) => b.type === 'ronde').length, prive, acts: new Set(prive.map((b) => b.activiteitId)),
+    ...L.dagLast(c, plan.blokken, plan.start), geschat: t.rijen.some((r) => r.geschat), mis: t.wensen.filter((w) => !isKlaar(plan.blokken.find((b) => b.id === w.blokId), d))
+  };
+}
+/** Wat er nog mist voor een weekdoel, en welke dag daar het beste voor is. */
+function doelVoorstel(a, dagen) {
+  const st = L.doelStand(a, momenten(), L.maandag(S.datum), vandaag()), vast = dagen.filter((d) => !d.gepland && d.acts.has(a.id)), kies = (mag) => L.rustigsteDag(dagen.map((d) => ({ ...d, heeft: d.acts.has(a.id), mag: mag(d.datum) })));
+  return { a, st, vast, keus: st.nog > vast.length ? kies((d) => d > vandaag()) || kies(kanNog) : null };
+}
+/** De route van die dag met de activiteit erbij, op de plek waar hij het minste tijd kost en na alles wat al klaar is. */
+function metActiviteit(a, datum) {
+  const d = S.dagen[datum], plan = kloon(d.plan || schets(datum)), klaar = plan.blokken.map((b) => isKlaar(b, d)).lastIndexOf(true) + 1;
+  return { start: plan.start, blokken: L.voegIn(ctx(datum), plan.blokken, L.maakPrive(a), plan.start, klaar) };
 }
 
 const harten = (st) => h`<span class="harten" role="img" aria-label="${st.gedaan} gedaan, ${st.gepland} gepland, doel ${st.doel}">${Array.from({ length: Math.max(st.doel, 0) }, (_, i) => hart(i < st.gedaan ? 'vol' : i < st.gedaan + st.gepland ? 'half' : 'leeg'))}</span>`;
@@ -672,22 +818,58 @@ function doelenKaart() {
     ${standen.flatMap(([a, st]) => st.gehaald ? [] : st.vergeten.slice(-1).map((d) => h`<button type="button" class="knop" style="width:100%;margin-top:6px" data-a="naar-dag" data-datum="${d}">${a.naam} op ${L.dagNaam(d)} gedaan? Vink het af</button>`))}</section>`;
 }
 
+const wensTekst = (w) => { const n = hond(w.hondId).naam, t = L.tijd(w.wordt); return w.soort === 'om' ? `${n} staat op ophalen rond ${w.tijd}, maar dat wordt ${t}.` : w.soort === 'voor' ? `${n} moet vóór ${w.tijd} opgehaald worden, maar dat wordt ${t}.` : `${n} moet vóór ${w.tijd} thuis zijn, maar dat wordt ${t}.`; };
+
 const schermen = {
+  week() {
+    const week = L.maandag(S.datum), knoppen = h`<div class="knoppen"><button type="button" id="week-terug" data-a="week" data-n="-7" aria-label="Vorige week">${ic('links')}</button>
+      <label class="datum">${ic('plannen')}<input type="date" id="kies-week" data-c="datum" value="${S.datum}" aria-label="Kies een datum"></label>
+      <button type="button" id="week-verder" data-a="week" data-n="7" aria-label="Volgende week">${ic('rechts')}</button></div>`;
+    if (S.weekKlaar !== week || weekDagen().some((d) => !S.dagen[d])) return h`${kop(L.weekTekst(week), 'Even laden…', knoppen)}<main>${dagWeek()}<p class="laden">Even laden…</p></main>`;
+    const dagen = weekDagen().map(weekDag), som = (v) => dagen.reduce((s, d) => s + d[v], 0), hoogste = Math.max(240, ...dagen.map((d) => d.vol)), later = dagen.at(-1).datum >= vandaag(), druk = dagen.map((d) => ({ ...d }));
+    const tips = later ? doelActs(week).map((a) => {
+      // Een advies telt mee als drukte voor het volgende doel, anders krijgt alles dezelfde dag.
+      const v = doelVoorstel(a, druk), d = v.keus && druk.find((x) => x.datum === v.keus.datum); if (d) { d.vol += a.minuten; v.keus = dagen.find((x) => x.datum === d.datum); }
+      return v;
+    }) : [], teDoen = dagen.filter((d) => !d.gepland && d.plan.blokken.length && kanNog(d.datum));
+    const tip = ({ a, st, vast, keus }) => {
+      let advies = '';
+      if (keus) { const p = metActiviteit(a, keus.datum), eind = L.tijd(L.tijdlijn(ctx(keus.datum), p.blokken, p.start).einde); advies = `${hoofdletter(L.dagNaam(keus.datum))} past het best${keus.vol ? `, dan ben je rond ${eind} klaar` : ', dan heb je verder niets'}.`; }
+      else if (vast.length) advies = `Staat al op ${namen(vast.map((d) => L.dagNaam(d.datum)))}. Maak daar nog een route voor.`;
+      return h`<div class="tip"><div class="kop" style="align-items:center"><div><b>${a.naam}</b><small class="uitleg" style="display:block">${doelTekst(a, st, week)}</small></div>${harten(st)}</div>
+        ${advies && h`<p style="margin:8px 0 0;font-size:15px">${advies}</p>`}
+        ${keus && h`<div class="rijtje" style="margin-top:8px"><button type="button" class="knop bal" id="zet-${a.id}" data-a="zet-op" data-id="${a.id}" data-datum="${keus.datum}">Zet op ${L.dagNaam(keus.datum)}</button>
+          <select data-c="zet-op" data-id="${a.id}" aria-label="Andere dag voor ${a.naam}" style="flex:1;width:auto"><option value="">Andere dag</option>${dagen.filter((d) => d.datum >= vandaag() && d !== keus && d.datum !== keus.datum).map((d) => h`<option value="${d.datum}">${hoofdletter(L.dagNaam(d.datum))}</option>`)}</select></div>`}</div>`;
+    };
+    const rij = (d) => {
+      const leeg = !d.plan.blokken.length, wat = d.honden.length > 5 ? `${d.honden.length} honden in ${d.rondes} ${d.rondes === 1 ? 'ronde' : 'rondes'}` : namen(d.honden), eigen = namen([...new Set(d.prive.map((b) => b.naam))]);
+      return h`<button type="button" class="weekdag ${d.datum === vandaag() && 'nu'}" id="wd-${d.datum}" data-a="open-dag" data-datum="${d.datum}"><span class="wd"><b>${Number(d.datum.slice(8))}</b><small>${L.dagCode(d.datum)}</small></span>
+        <span class="wat"><b>${leeg ? 'Niets gepland' : wat || eigen}</b>${wat && eigen && h`<small>${eigen}</small>`}${L.feestdag(d.datum) && h`<small>${L.feestdag(d.datum)}</small>`}${!d.gepland && !leeg && h`<small>Nog geen route</small>`}
+        ${d.mis.length > 0 && h`<small class="mis">Let op: ${d.mis.length === 1 ? 'een tijdafspraak lukt' : `${d.mis.length} tijdafspraken lukken`} niet</small>`}
+        ${!leeg && h`<span class="last ${!d.gepland && 'schets'}" role="img" aria-label="${L.duur(d.werk)} werk${d.prive.length > 0 && ` en ${L.duur(d.eigen)} voor jezelf`}">${d.werk > 0 && h`<i class="werk" style="width:${(d.werk / hoogste) * 100}%"></i>`}${d.eigen > 0 && h`<i class="eigen" style="width:${(d.eigen / hoogste) * 100}%"></i>`}</span>`}</span>
+        ${!leeg && h`<span class="eind">${d.geschat && '± '}${L.tijd(d.einde)}<small>${L.duur(d.vol)}</small></span>`}</button>`;
+    };
+    return h`${kop(L.weekTekst(week), som('vol') ? `${L.duur(som('werk'))} werk${som('eigen') ? ` en ${L.duur(som('eigen'))} voor jezelf` : ''}` : 'Nog niets gepland', knoppen)}<main>${dagWeek()}
+      ${tips.length > 0 && h`<section class="vak"><h2 style="margin-bottom:10px">${week === L.maandag(vandaag()) ? 'Jouw week' : 'Jouw doelen'}</h2>${tips.map(tip)}</section>`}
+      ${teDoen.length > 0 && h`<div><button type="button" class="groot" id="plan-week" data-a="plan-week">${ic('vink')}${teDoen.length === 1 ? `Plan ook ${L.dagNaam(teDoen[0].datum)}` : `Plan deze ${teDoen.length} dagen`}</button><p class="uitleg" style="margin-top:8px">Maakt een route voor elke dag met vaste honden${tips.some((t) => t.keus) && ' en geeft je doelen een plek op de rustigste dagen'}. Je kunt daarna alles nog aanpassen.</p></div>`}
+      <section><div class="legenda" style="margin-bottom:10px"><span><i class="werk"></i>Werk en rijden</span><span><i class="eigen"></i>Voor jezelf</span></div>${dagen.map(rij)}</section></main>`;
+  },
+
   plannen() {
     const boven = kop(hoofdletter(L.datumTekst(S.datum)), [S.datum === vandaag() && 'Vandaag', L.feestdag(S.datum)].filter(Boolean).join(', ') || 'Vink aan wat je gaat doen', dagKnoppen());
-    if (!dag()) return h`${boven}<main><p class="laden">Even laden…</p></main>`;
-    const k = keuze(), code = L.dagCode(S.datum), honden = wandelHonden(), klaar = new Set((dag().plan?.blokken || []).filter(isKlaar).flatMap((b) => b.honden || [])), gedaan = new Set((dag().plan?.blokken || []).filter((b) => b.gedaan).map((b) => b.activiteitId));
+    if (!dag()) return h`${boven}<main>${dagWeek()}<p class="laden">Even laden…</p></main>`;
+    const k = keuze(), code = L.dagCode(S.datum), honden = wandelHonden(), klaar = new Set((dag().plan?.blokken || []).filter((b) => isKlaar(b)).flatMap((b) => b.honden || [])), gedaan = new Set((dag().plan?.blokken || []).filter((b) => b.gedaan).map((b) => b.activiteitId));
     const producten = actief(S.alles.activiteiten).filter((a) => a.soort !== 'prive');
     const rij = (x) => {
       const aan = x.id in k.honden, eigen = aan ? k.honden[x.id] : x.activiteitId;
-      return h`<div class="vink"><label><input type="checkbox" id="h-${x.id}" data-c="hond" data-id="${x.id}" ${(aan || klaar.has(x.id)) && 'checked'} ${klaar.has(x.id) && 'disabled'}><span><b>${x.naam}</b><small>${klant(x.klantId).naam}${klaar.has(x.id) ? ', al afgevinkt' : x.nietInGroep ? ', nu niet in een groep' : ''}</small></span></label>
+      return h`<div class="vink"><label><input type="checkbox" id="h-${x.id}" data-c="hond" data-id="${x.id}" ${(aan || klaar.has(x.id)) && 'checked'} ${klaar.has(x.id) && 'disabled'}><span><b>${x.naam}</b><small>${klant(x.klantId).naam}${klaar.has(x.id) ? ', al afgevinkt' : x.nietInGroep ? ', nu niet in een groep' : ''}${L.heeftWens(x) && `, ${wensKort(x)}`}</small></span></label>
         ${aan && !klaar.has(x.id) ? h`<select id="p-${x.id}" data-c="product" data-id="${x.id}" aria-label="Soort wandeling voor ${x.naam}">${producten.map((a) => h`<option value="${a.id}" ${a.id === eigen && 'selected'}>${a.naam}</option>`)}</select>` : ''}</div>`;
     };
     const vast = honden.filter((x) => x.vasteDagen.includes(code)), los = honden.filter((x) => !x.vasteDagen.includes(code));
     const gekozen = honden.filter((x) => act(k.honden[x.id])?.soort === 'groep'), ruzie = [];
     gekozen.forEach((a, i) => gekozen.slice(i + 1).forEach((b) => { if (L.botsen(a, b)) ruzie.push(`${a.naam} en ${b.naam} kunnen niet samen. Ze komen in aparte rondes.`); }));
     const prive = actief(S.alles.activiteiten).filter((a) => a.soort === 'prive');
-    return h`${boven}<main>
+    return h`${boven}<main>${dagWeek()}
       ${(!inst().thuisadres || !honden.length) && h`<section class="vak"><h2>Eerst even invullen</h2><p class="uitleg" style="margin:6px 0 12px">Daarna kan de app een route met tijden maken.</p><div class="rijtje">
         ${!inst().thuisadres && h`<button type="button" class="knop bal" data-a="instellingen">Je thuisadres</button>`}
         ${!honden.length && h`<button type="button" class="knop bal" data-a="klant">Eerste klant</button>`}</div></section>`}
@@ -709,7 +891,11 @@ const schermen = {
     const c = ctx(), t = L.tijdlijn(c, plan.blokken, plan.start), let2 = plan.blokken.flatMap((b) => L.waarschuwingen(c, b));
     for (const r of t.rijen) if (r.teLaat) let2.push(`${blok(r.blokId).naam} begint ${L.duur(r.teLaat)} later dan de vaste tijd ${blok(r.blokId).vast}.`);
     if (plan.blokken.some((b) => b.type === 'ronde' && act(b.activiteitId)?.soort === 'groep' && !b.plek)) let2.push('De groepswandeling heeft nog geen wandelplek. Tik op de wandeling om die in te vullen, dan klopt de rijtijd.');
+    const wensen = t.wensen.filter((w) => !isKlaar(blok(w.blokId)));
+    if (wensen.length) let2.push(...wensen.map(wensTekst));
     if (S.reisFout) let2.push(S.reisFout);
+    // Hoeft de eerste hond pas later opgehaald te worden, dan vertrekt ze later in plaats van onderweg te wachten.
+    const wacht = t.rijen[0].soort === 'vrij' && t.rijen[1].soort !== 'prive' ? t.rijen[0].min : 0, rijen = wacht ? t.rijen.slice(1) : t.rijen;
     // Tikken op de tekst opent de aanpassingen, slepen aan de greep verplaatst: een heel onderdeel, of één stop binnen de ronde.
     const tik = (b, inhoud, extra) => h`<button type="button" class="open" data-a="blok" data-id="${b.id}" ${extra}>${inhoud}</button>`;
     const greep = (kan) => kan && h`<span class="greep" aria-hidden="true">${ic('greep', 20)}</span>`;
@@ -724,10 +910,10 @@ const schermen = {
       if (r.soort === 'prive') return h`<div class="gebeurt" data-blok="${b.id}"><time>${L.tijd(r.tijd)}</time><div class="doos">${tik(b, h`<b>${b.naam}</b><small>${L.duur(r.min)}${b.vast && ', vaste tijd'}${b.gedaan && ', gedaan'}</small>`, naam(b))}${nav(r.adres, b.naam)}${greep(veel)}</div></div>`;
       const wie = namen(r.honden.map((x) => hond(x).naam));
       const lijst = r.soort === 'ophalen' ? 'ophalen' : 'thuis';
-      return h`<div class="gebeurt ${r.eerst && 'eerst'}" data-stop="${b.id}|${lijst}" data-klant="${r.klantId}"><time>${L.tijd(r.tijd)}</time><div class="doos">${tik(b, h`<b>${wie} ${r.soort === 'ophalen' ? 'ophalen' : 'naar huis'}</b><small>${r.adres || 'Adres ontbreekt'}${r.eerst && ', moet eerst naar huis'}</small>`)}${nav(r.adres, wie)}${greep(b[lijst].length > 1 && !isKlaar(b))}</div></div>`;
+      return h`<div class="gebeurt ${r.eerst && 'eerst'}" data-stop="${b.id}|${lijst}" data-klant="${r.klantId}"><time>${L.tijd(r.tijd)}</time><div class="doos">${tik(b, h`<b>${wie} ${r.soort === 'ophalen' ? 'ophalen' : 'naar huis'}</b><small>${r.adres || 'Adres ontbreekt'}${r.eerst && ', moet eerst naar huis'}</small>${r.honden.map(hond).filter((x) => L.heeftWens(x) && (x.tijdSoort === 'thuis') === (r.soort === 'brengen')).map((x) => h`<small>${r.honden.length > 1 ? `${x.naam}: ` : ''}${x.tijdSoort === 'om' ? 'rond' : 'vóór'} ${x.tijd}</small>`)}`)}${nav(r.adres, wie)}${greep(b[lijst].length > 1 && !isKlaar(b))}</div></div>`;
     };
-    return h`${kop('Klaar om ' + L.tijd(t.einde), `${hoofdletter(L.datumTekst(S.datum))}. ${L.duur(t.totaal)}, waarvan ${L.duur(t.rijden)} rijden`, dagKnoppen())}<main>
-      ${let_(let2)}<p class="uitleg">Tik op een regel om iets aan te passen. Sleep aan de streepjes om de volgorde te veranderen.</p><div>${t.rijen[0].soort !== 'prive' && h`<div class="gebeurt"><time>${plan.start}</time><div class="doos"><span><b>Vertrek van huis</b></span></div></div>`}${t.rijen.map(regel)}</div>
+    return h`${kop('Klaar om ' + L.tijd(t.einde), `${hoofdletter(L.datumTekst(S.datum))}. ${L.duur(t.totaal - wacht)}, waarvan ${L.duur(t.rijden)} rijden`, dagKnoppen())}<main>
+      ${let_(let2)}${wensen.length > 0 && h`<button type="button" class="knop" data-a="herschik">Zoek een volgorde die wel past</button>`}<p class="uitleg">Tik op een regel om iets aan te passen. Sleep aan de streepjes om de volgorde te veranderen.</p><div>${rijen[0].soort !== 'prive' && h`<div class="gebeurt"><time>${L.tijd(L.min(plan.start) + wacht)}</time><div class="doos"><button type="button" class="open" data-a="vertrek"><b>Vertrek van huis</b>${wacht > 0 && h`<small>Je kunt vanaf ${plan.start}, maar later is vroeg genoeg</small>`}</button></div></div>`}${rijen.map(regel)}</div>
       <div class="rijtje"><button type="button" class="knop" data-a="toevoegen">${ic('plus')}Toevoegen</button><button type="button" class="knop bal" data-a="tab" data-tab="afvinken">${ic('afvinken')}Afvinken</button></div></main>`;
   },
 
@@ -807,6 +993,7 @@ const adresVeld = (naam, label, waarde, hulp) => h`<div class="veld"><label><spa
 const vinkVeld = (naam, label, aan, hulp) => h`<div><label style="display:flex;align-items:center;gap:12px;min-height:44px"><input type="checkbox" name="${naam}" ${aan && 'checked'}><span>${label}</span></label>${hulp && h`<small class="hulp" style="margin-top:0">${hulp}</small>`}</div>`;
 const dagenVeld = (dagen) => h`<div class="veld" role="group" aria-label="Vaste dagen"><span>Vaste dagen</span><div class="chips">${['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].map((d) => h`<label><input type="checkbox" name="dag" value="${d}" ${dagen.includes(d) && 'checked'}><span>${d}</span></label>`)}</div></div>`;
 
+const nietMet = (x) => actief(S.alles.honden).filter((y) => y.id !== x.id && L.botsen(x, y)).map((y) => y.naam);
 const bladen = {
   klant(id) {
     const k = id ? klant(id) : { naam: '', adres: '', telefoon: '', km: '', notitie: '', actief: true }, honden = S.alles.honden.filter((x) => id && x.klantId === id);
@@ -816,18 +1003,20 @@ const bladen = {
       <label class="veld"><span>Notitie</span><textarea name="notitie" rows="2">${k.notitie}</textarea><small>Zet hier geen sleutel- of alarmcodes.</small></label>
       ${id && vinkVeld('actief', 'Is nog klant', k.actief)}
       <button class="groot">${id ? 'Bewaar' : 'Bewaar en voeg hond toe'}</button></form>
-      ${id && h`<section><h2>Honden</h2>${honden.map((x) => h`<button type="button" class="regel" data-a="hond" data-id="${x.id}"><span><b>${x.naam}</b><small>${[act(x.activiteitId)?.naam, x.vasteDagen.join(', '), !x.actief && 'niet meer actief'].filter(Boolean).join('. ')}</small></span>${ic('rechts', 20)}</button>`)}
+      ${id && h`<section><h2>Honden</h2>${honden.map((x) => h`<button type="button" class="regel" data-a="hond" data-id="${x.id}"><span><b>${x.naam}</b><small>${[act(x.activiteitId)?.naam, x.vasteDagen.join(', '), hoofdletter(wensKort(x)), nietMet(x).length > 0 && `Niet met ${namen(nietMet(x))}`, !x.actief && 'Niet meer actief'].filter(Boolean).join('. ')}</small></span>${ic('rechts', 20)}</button>`)}
         <button type="button" class="knop stil" data-a="hond" data-klant="${id}">${ic('plus')}Hond toevoegen</button></section>
         ${k.telefoon && h`<a class="knop" href="tel:${k.telefoon.replace(/[^+\d]/g, '')}">${ic('bel', 20)}Bel ${k.telefoon}</a>`}`}`);
   },
-  hond(id, klantId) {
-    const x = id ? hond(id) : { klantId, naam: '', activiteitId: actief(S.alles.activiteiten).find((a) => a.soort === 'groep')?.id, vasteDagen: [], nietMet: [], eerstNaarHuis: false, nietInGroep: false, notitie: '', actief: true };
+  hond(id, klantId, terug) {
+    const x = id ? hond(id) : { klantId, naam: '', activiteitId: actief(S.alles.activiteiten).find((a) => a.soort === 'groep')?.id, vasteDagen: [], nietMet: [], eerstNaarHuis: false, nietInGroep: false, tijdSoort: '', tijd: '', notitie: '', actief: true };
     const anderen = actief(S.alles.honden).filter((y) => y.id !== id);
-    openBlad(id ? x.naam : 'Nieuwe hond', h`<form data-s="hond" data-id="${id || ''}" data-klant="${x.klantId}" class="binnen" style="padding:0">
+    openBlad(id ? x.naam : 'Nieuwe hond', h`<form data-s="hond" data-id="${id || ''}" data-klant="${x.klantId}" data-terug="${terug || ''}" class="binnen" style="padding:0">
       ${veld('naam', 'Naam', x.naam, h`required autocomplete="off"`)}
       <label class="veld"><span>Gaat meestal mee met</span><select name="activiteitId">${actief(S.alles.activiteiten).filter((a) => a.soort !== 'prive').map((a) => h`<option value="${a.id}" ${a.id === x.activiteitId && 'selected'}>${a.naam}</option>`)}</select></label>
       ${dagenVeld(x.vasteDagen)}
-      ${anderen.length > 0 && h`<div class="veld" role="group" aria-label="Kan niet samen met"><span>Kan niet samen met</span><div class="chips">${anderen.map((y) => h`<label><input type="checkbox" name="nietMet" value="${y.id}" ${id && L.botsen(x, y) && 'checked'}><span>${y.naam}</span></label>`)}</div></div>`}
+      <div><div class="twee"><label class="veld"><span>Tijdafspraak</span><select name="tijdSoort" data-c="tijd-soort"><option value="">Geen</option>${Object.entries(L.WENS).map(([s, t]) => h`<option value="${s}" ${s === x.tijdSoort && 'selected'}>${t}</option>`)}</select></label>
+      <label class="veld" id="hond-tijd" ${!x.tijdSoort && 'hidden'}><span>Hoe laat?</span><input type="time" name="tijd" value="${x.tijd}" ${x.tijdSoort && 'required'}></label></div><p class="uitleg" style="margin-top:5px">De app houdt hier rekening mee en waarschuwt als het niet lukt. ‘Rond’ heeft een kwartier speling.</p></div>
+      <div class="veld" role="group" aria-label="Kan niet samen met"><span>Kan niet samen met</span>${anderen.length ? h`<div class="chips">${anderen.map((y) => h`<label><input type="checkbox" name="nietMet" value="${y.id}" ${id && L.botsen(x, y) && 'checked'}><span>${y.naam}</span></label>`)}</div><small>Ze komen dan altijd in aparte rondes.</small>` : h`<small>Zodra er meer honden in de app staan, kies je ze hier.</small>`}</div>
       ${vinkVeld('eerstNaarHuis', 'Moet als eerste naar huis', x.eerstNaarHuis)}${vinkVeld('nietInGroep', 'Mag nu niet mee in een groep', x.nietInGroep, 'Bijvoorbeeld tijdens de loopsheid.')}
       <label class="veld"><span>Notitie</span><textarea name="notitie" rows="2">${x.notitie}</textarea></label>
       ${id && vinkVeld('actief', 'Loopt nog mee', x.actief)}<button class="groot">Bewaar</button></form>`);
@@ -865,10 +1054,14 @@ const bladen = {
       <div class="twee"><label class="veld"><span>Duur in minuten</span><input inputmode="numeric" data-c="blok-minuten" data-id="${id}" value="${b.minuten}"></label>
       <label class="veld"><span>${b.type === 'ronde' ? 'Vaste ophaaltijd' : 'Vaste begintijd'}</span><input type="time" data-c="blok-vast" data-id="${id}" value="${b.vast}"><small>Leeg is vrij</small></label></div>
       <label class="veld"><span>${b.type === 'ronde' ? 'Wandelplek' : 'Adres'}</span><input data-c="blok-plek" data-id="${id}" value="${b.plek}" placeholder="Straat 1, Zwolle"><small>Alleen voor deze dag. De standaard staat bij Beheer.</small></label>
-      ${b.type === 'ronde' && h`<section><h2>Honden</h2>${b.honden.map((x) => h`<div class="vink"><label><span><b>${hond(x).naam}</b></span><select data-c="verplaats" data-id="${id}" data-hond="${x}" aria-label="Ronde voor ${hond(x).naam}">${rondes.map((r, n) => h`<option value="${r.id}" ${r === b && 'selected'}>Ronde ${n + 1}: ${r.naam}</option>`)}<option value="nieuw">Eigen ronde</option><option value="weg">Niet mee vandaag</option></select></label></div>`)}
+      ${b.type === 'ronde' && h`<section><h2>Honden</h2>${b.honden.map((x) => h`<div class="vink"><button type="button" class="knop stil" data-a="hond" data-id="${x}" data-terug="${id}">${hond(x).naam}</button><select data-c="verplaats" data-id="${id}" data-hond="${x}" aria-label="Ronde voor ${hond(x).naam}">${rondes.map((r, n) => h`<option value="${r.id}" ${r === b && 'selected'}>Ronde ${n + 1}: ${r.naam}</option>`)}<option value="nieuw">Eigen ronde</option><option value="weg">Niet mee vandaag</option></select></div>`)}
+        <p class="uitleg" style="margin-top:8px">Tik op een naam voor een tijdafspraak, of om aan te geven met wie een hond niet samen kan.</p>
         ${over.length > 0 && h`<label class="veld" style="margin-top:12px"><span>Hond erbij</span><select data-c="erbij" data-id="${id}"><option value="">Kies een hond</option>${over.map((x) => h`<option value="${x.id}">${x.naam}</option>`)}</select></label>`}</section>
       ${let_(L.waarschuwingen(ctx(), b))}${lijst('ophalen', 'Volgorde ophalen')}${lijst('thuis', 'Volgorde naar huis')}`}
       <button type="button" class="knop weg" data-a="blok-weg" data-id="${id}">Haal van de route</button>`}`, () => bladen.blok(id));
+  },
+  vertrek() {
+    openBlad('Vertrek van huis', h`<label class="veld"><span>Vanaf hoe laat kun je weg?</span><input type="time" data-c="vertrek" value="${dag().plan.start}"><small>Alleen voor deze dag. De standaard staat bij Beheer, Instellingen.</small></label><button type="button" class="groot" data-a="dicht">Klaar</button>`);
   },
   doelen() {
     const m = momenten(), week = L.maandag(vandaag()), lijst = doelActs(week);
@@ -910,14 +1103,21 @@ function feest(a, st, week) {
 function planGewijzigd() {
   delete S.keuzes[S.datum]; teken(); bewaarPlan(); if (S.blad) S.blad(); haalReistijden();
 }
-/** Onthoudt hoe de route was, zodat één tik een verandering terugdraait. */
-function metTerug(verander, tekst) {
-  const datum = S.datum, was = kloon(dag().plan); verander(); planGewijzigd(); S.terugKan = true;
-  meld(tekst, 'Zet terug', () => { S.terugKan = false; if (S.datum !== datum) return; dag().plan = was; planGewijzigd(); }, 8000);
+/** Verandert één of meer dagen en onthoudt hoe ze waren, zodat één tik alles terugdraait. */
+function metTerug(verander, tekst, datums = [S.datum]) {
+  const was = datums.map((d) => [d, kloon(S.dagen[d].plan), S.keuzes[d]]); verander();
+  const anders = was.filter(([d, plan]) => JSON.stringify(plan) !== JSON.stringify(S.dagen[d].plan));
+  const klaar = () => { anders.forEach(([d]) => bewaarPlan(d)); teken(); if (S.blad) S.blad(); haalReistijden(); };
+  anders.forEach(([d]) => { delete S.keuzes[d]; }); klaar(); S.terugKan = true;
+  meld(typeof tekst === 'function' ? tekst(anders.length) : tekst, 'Zet terug', () => {
+    S.terugKan = false; if (anders.some(([d]) => !S.dagen[d])) return;
+    for (const [d, plan, keus] of anders) { S.dagen[d].plan = plan; if (!plan && keus) S.keuzes[d] = keus; else delete S.keuzes[d]; }
+    klaar();
+  }, 8000);
 }
 async function metPlekken(adressen) { try { await zoekPlekken(adressen); } catch (e) { console.error(e); S.reisFout = 'Google Maps is nu niet bereikbaar. De volgorde is daarom een gok.'; } }
 const routeAdressen = (blokken) => [inst().thuisadres, ...blokken.flatMap((b) => [b.plek, ...(b.honden || []).map((x) => klant(hond(x)?.klantId)?.adres)])].filter(Boolean);
-async function kiesDatum(d) { if (!d) return; S.datum = d; S.zeker = null; teken(); await laadDag(); }
+async function kiesDatum(d) { if (!d) return; S.datum = d; S.zeker = null; if (S.tab === 'week') return laadWeek(); teken(); await laadDag(); }
 function kopieer(tekst) {
   const t = document.createElement('textarea'); t.value = tekst; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(t); t.select();
   let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* dan via het klembord */ } t.remove();
@@ -926,12 +1126,29 @@ function kopieer(tekst) {
 }
 
 const acties = {
-  tab(d) { S.tab = d.tab; S.zeker = null; if (!$('#melding button') || S.terugKan) $('#melding').classList.remove('aan'); S.terugKan = false; scrollTo(0, 0); teken(); if (d.tab === 'maand') laadMaand(); else if (d.tab !== 'beheer') { laadDag(); if (d.tab === 'route') haalReistijden(); } },
+  tab(d) { S.tab = d.tab; S.zeker = null; if (!$('#melding button') || S.terugKan) $('#melding').classList.remove('aan'); S.terugKan = false; scrollTo(0, 0); teken(); if (d.tab === 'maand') laadMaand(); else if (d.tab === 'week') laadWeek(); else if (d.tab !== 'beheer') { laadDag(); if (d.tab === 'route') haalReistijden(); } },
   dag: (d) => kiesDatum(L.plusDagen(S.datum, Number(d.n))),
+  week: (d) => kiesDatum(L.plusDagen(S.datum, Number(d.n))),
+  'open-dag'(d) { S.tab = S.dagen[d.datum].plan?.blokken.length ? 'route' : 'plannen'; scrollTo(0, 0); kiesDatum(d.datum); },
+  'zet-op'(d) { const a = act(d.id); metTerug(() => { S.dagen[d.datum].plan = metActiviteit(a, d.datum); }, `${a.naam} staat op ${L.dagNaam(d.datum)}.`, [d.datum]); },
+  'plan-week'() {
+    const datums = weekDagen().filter(kanNog), nieuw = datums.filter((d) => !S.dagen[d].plan && schets(d).blokken.length);
+    metTerug(() => {
+      for (const d of nieuw) S.dagen[d].plan = kloon(schets(d));
+      for (const a of doelActs(L.maandag(S.datum))) for (let v; (v = doelVoorstel(a, weekDagen().map(weekDag)).keus); ) S.dagen[v.datum].plan = metActiviteit(a, v.datum);
+    }, (n) => `${n === 1 ? 'Er is 1 dag' : `Er zijn ${n} dagen`} gepland.`, datums);
+  },
+  herschik() {
+    const plan = kloon(dag().plan), klaar = plan.blokken.filter((b) => isKlaar(b)), rest = plan.blokken.filter((b) => !isKlaar(b)), laat = (bl) => L.tijdlijn(ctx(), bl, plan.start).laat;
+    const voor = laat(dag().plan.blokken), beter = L.rangschik(ctx(), klaar, rest, plan.start), na = laat(beter);
+    if (na >= voor) return meld('Een betere volgorde is er niet. Vertrek eerder, of geef een hond een eigen ronde.');
+    metTerug(() => { dag().plan.blokken = beter; }, na ? 'Dit past beter, maar nog niet alles lukt. Kun je eerder weg?' : 'Alle tijdafspraken lukken nu.');
+  },
+  vertrek: () => bladen.vertrek(),
   maand(d) { S.maand = L.plusMaanden(S.maand, Number(d.n)); laadMaand(); },
   'naar-dag'(d) { S.tab = 'afvinken'; scrollTo(0, 0); kiesDatum(d.datum); },
   dicht: sluitBlad,
-  klant: (d) => bladen.klant(d.id), hond: (d) => bladen.hond(d.id, d.klant), activiteit: (d) => bladen.activiteit(d.id, d.soort), instellingen: () => bladen.instellingen(),
+  klant: (d) => bladen.klant(d.id), hond: (d) => bladen.hond(d.id, d.klant, d.terug), activiteit: (d) => bladen.activiteit(d.id, d.soort), instellingen: () => bladen.instellingen(),
   blok: (d) => bladen.blok(d.id), toevoegen: () => bladen.toevoegen(), doelen: () => bladen.doelen(), doel: (d) => bladen.doel(d.id),
   gedaan(d) {
     const b = blok(d.id), a = act(b.activiteitId), week = L.maandag(S.datum), stand = () => L.doelStand(a, momenten(), week, vandaag()), voor = stand();
@@ -944,7 +1161,7 @@ const acties = {
     const k = keuze(), datum = S.datum;
     if (!Object.keys(k.honden).length && !k.prive.length) return meld('Vink eerst iets aan.');
     el.disabled = true; el.textContent = 'Route uitrekenen…';
-    const klaar = (dag().plan?.blokken || []).filter(isKlaar), concepten = [...L.maakRondes(ctx(), k.honden), ...k.prive.map((id) => L.maakPrive(act(id)))];
+    const klaar = (dag().plan?.blokken || []).filter((b) => isKlaar(b)), concepten = [...L.maakRondes(ctx(), k.honden), ...k.prive.map((id) => L.maakPrive(act(id)))];
     await metPlekken(routeAdressen([...klaar, ...concepten]));
     if (S.datum !== datum) return;
     dag().plan = { start: k.start, blokken: L.maakVoorstel(ctx(), k, klaar, k.start) };
@@ -979,6 +1196,9 @@ const acties = {
 
 const wijzig = {
   datum: (el) => kiesDatum(el.value),
+  'zet-op'(el) { if (el.value) acties['zet-op']({ id: el.dataset.id, datum: el.value }); },
+  vertrek(el) { if (el.value) { dag().plan.start = el.value; planGewijzigd(); } },
+  'tijd-soort'(el) { $('#hond-tijd').hidden = !el.value; el.form.elements.tijd.required = !!el.value; },
   start(el) { keuze().start = el.value || inst().start; },
   hond(el) { const k = keuze(); if (el.checked) k.honden[el.dataset.id] = hond(el.dataset.id).activiteitId; else delete k.honden[el.dataset.id]; S.losOpen = $('#los')?.open; teken(); },
   product(el) { keuze().honden[el.dataset.id] = el.value; S.losOpen = $('#los')?.open; teken(); },
@@ -988,17 +1208,17 @@ const wijzig = {
   notitie(el) { conceptVan(el.dataset.id).notitie = el.value; },
   'blok-minuten'(el) { const n = Math.round(L.getal(el.value)); if (n > 0) blok(el.dataset.id).minuten = n; planGewijzigd(); },
   'blok-vast'(el) { blok(el.dataset.id).vast = el.value; planGewijzigd(); },
-  async 'blok-plek'(el) { const b = blok(el.dataset.id); b.plek = el.value.trim(); await metPlekken(routeAdressen(dag().plan.blokken)); if (b.type === 'ronde') L.herorden(ctx(), dag().plan.blokken, b); planGewijzigd(); },
+  async 'blok-plek'(el) { const b = blok(el.dataset.id); b.plek = el.value.trim(); await metPlekken(routeAdressen(dag().plan.blokken)); if (b.type === 'ronde') L.herorden(ctx(), dag().plan.blokken, b, dag().plan.start); planGewijzigd(); },
   verplaats(el) {
     const bl = dag().plan.blokken, van = blok(el.dataset.id), x = el.dataset.hond, naar = blok(el.value);
     van.honden = van.honden.filter((y) => y !== x);
     const c = ctx(); let doel = naar;
     if (el.value === 'nieuw') { doel = L.maakRonde(c, { ...act(van.activiteitId), minuten: van.minuten, adres: van.plek }, [x]); bl.splice(bl.indexOf(van) + 1, 0, doel); } else if (naar) naar.honden.push(x);
-    if (!van.honden.length) { dag().plan.blokken = bl.filter((b) => b !== van); sluitBlad(); } else L.herorden(c, bl, van);
-    if (doel) L.herorden(c, dag().plan.blokken, doel);
+    if (!van.honden.length) { dag().plan.blokken = bl.filter((b) => b !== van); sluitBlad(); } else L.herorden(c, bl, van, dag().plan.start);
+    if (doel) L.herorden(c, dag().plan.blokken, doel, dag().plan.start);
     delete S.concept[van.id]; if (doel) delete S.concept[doel.id]; planGewijzigd();
   },
-  async erbij(el) { if (!el.value) return; const b = blok(el.dataset.id); b.honden.push(el.value); delete S.concept[b.id]; await metPlekken(routeAdressen(dag().plan.blokken)); L.herorden(ctx(), dag().plan.blokken, b); planGewijzigd(); },
+  async erbij(el) { if (!el.value) return; const b = blok(el.dataset.id); b.honden.push(el.value); delete S.concept[b.id]; await metPlekken(routeAdressen(dag().plan.blokken)); L.herorden(ctx(), dag().plan.blokken, b, dag().plan.start); planGewijzigd(); },
   'doel-soort'(el) { const nieuw = !el.value; $('#doel-nieuw').hidden = !nieuw; el.form.elements.naam.required = nieuw; },
   'toevoeg-soort'(el) { $('#toevoeg-honden').hidden = act(el.value).soort === 'prive'; },
   async adres(el) {
@@ -1022,10 +1242,13 @@ const bewaarForm = {
     if (nieuw) bladen.hond(null, r.id); else sluitBlad();
   },
   async hond(f, v, form) {
-    const d = new FormData(form), x = { ...(form.dataset.id ? hond(form.dataset.id) : { klantId: form.dataset.klant, actief: true }), naam: v('naam'), activiteitId: v('activiteitId'), vasteDagen: d.getAll('dag'), eerstNaarHuis: f.eerstNaarHuis.checked, nietInGroep: f.nietInGroep.checked, notitie: v('notitie') };
+    const d = new FormData(form), x = { ...(form.dataset.id ? hond(form.dataset.id) : { klantId: form.dataset.klant, actief: true }), naam: v('naam'), activiteitId: v('activiteitId'), vasteDagen: d.getAll('dag'), eerstNaarHuis: f.eerstNaarHuis.checked, nietInGroep: f.nietInGroep.checked, tijdSoort: v('tijdSoort'), tijd: v('tijdSoort') ? v('tijd') : '', notitie: v('notitie') };
     // Honden die niet meer meelopen staan niet in het formulier; hun afspraak blijft bewaard.
     x.nietMet = [...d.getAll('nietMet'), ...(x.nietMet || []).filter((id) => !hond(id)?.actief)]; if (f.actief) x.actief = f.actief.checked;
-    S.alles.honden = await api('bewaarHond', x); S.keuzes = {}; bladen.klant(x.klantId);
+    S.alles.honden = await api('bewaarHond', x); S.keuzes = {}; S.schetsen = {};
+    const b = form.dataset.terug && blok(form.dataset.terug); if (!b) return bladen.klant(x.klantId);
+    // Vanuit de route geopend: de ronde meteen op de nieuwe afspraken aanpassen en daar weer terugkomen.
+    L.herorden(ctx(), dag().plan.blokken, b, dag().plan.start); bladen.blok(b.id); planGewijzigd();
   },
   async activiteit(f, v, form) {
     const a = { ...(form.dataset.id ? act(form.dataset.id) : { actief: true }), naam: v('naam'), soort: f.soort ? v('soort') : form.dataset.soort, minuten: Math.max(1, Math.round(L.getal(v('minuten')))), prijs: f.prijs ? L.getal(v('prijs')) : 0, adres: v('adres'), vasteDagen: new FormData(form).getAll('dag') };
@@ -1040,16 +1263,16 @@ const bewaarForm = {
   async instellingen(f, v) {
     const i = { thuisadres: v('thuisadres'), start: v('start'), extraBijGroep: f.extraBijGroep.checked ? 'ja' : 'nee', toeslagPer: v('toeslagPer') };
     for (const n of ['maxHonden', 'marge', 'spits', 'stopMinuten', 'extraHond', 'kmPrijs', 'toeslag']) i[n] = String(Math.max(0, L.getal(v(n))));
-    S.alles.instellingen = await api('bewaarInstellingen', i); sluitBlad();
+    S.alles.instellingen = await api('bewaarInstellingen', i); S.keuzes = {}; S.schetsen = {}; sluitBlad();
   },
   async toevoegen(f, v, form) {
     const a = act(v('activiteitId')), honden = new FormData(form).getAll('hond');
     if (a.soort !== 'prive' && !honden.length) return meld('Kies minstens één hond.');
     const bl = dag().plan.blokken, b = a.soort === 'prive' ? L.maakPrive(a) : L.maakRonde(ctx(), a, honden); bl.push(b);
-    await metPlekken(routeAdressen(bl)); if (b.type === 'ronde') L.herorden(ctx(), bl, b); sluitBlad(); planGewijzigd();
+    await metPlekken(routeAdressen(bl)); if (b.type === 'ronde') L.herorden(ctx(), bl, b, dag().plan.start); sluitBlad(); planGewijzigd();
   }
 };
-function vervang(lijst, x) { const i = lijst.findIndex((y) => y.id === x.id); if (i < 0) lijst.push(x); else lijst[i] = x; S.keuzes = {}; }
+function vervang(lijst, x) { const i = lijst.findIndex((y) => y.id === x.id); if (i < 0) lijst.push(x); else lijst[i] = x; S.keuzes = {}; S.schetsen = {}; }
 
 document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) acties[el.dataset.a](el.dataset, el); });
 document.addEventListener('change', (e) => { const el = e.target.closest('[data-c]'); if (el) wijzig[el.dataset.c](el); });
@@ -1096,8 +1319,8 @@ async function begin() {
   await doe(async () => {
     const nieuweDag = vandaag() !== laatsteDag, datum = nieuweDag ? (laatsteDag = vandaag()) : S.datum;
     const alles = await api('laadAlles'), [d, m] = await Promise.all([api('laadDag', datum), api('laadMomenten')]);
-    S.datum = datum; S.alles = alles; S.momenten = m; S.dagen = { [datum]: d }; S.keuzes = {}; teken(); haalReistijden();
-    if (S.tab === 'maand') laadMaand();
+    S.datum = datum; S.alles = alles; S.momenten = m; S.dagen = { [datum]: d }; S.keuzes = {}; S.schetsen = {}; teken(); haalReistijden();
+    if (S.tab === 'maand') laadMaand(); else if (S.tab === 'week') laadWeek();
   });
 }
 begin();

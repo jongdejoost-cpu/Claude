@@ -50,3 +50,23 @@ test('meer dan duizend regels passen', () => {
   for (let i = 0; i < 6; i++) g.api('vinkAf', '2027-01-0' + (i + 1), 'b', [{ hondId: 'a', klantId: 'k', status: 'mee', rekenen: true }]);
   assert.equal(g.api('laadMaand', '2027-01').wandelingen.length, 6);
 });
+
+test('de pagina opent ook als Google het icoon weigert', () => {
+  const g = maakGoogle(); assert.match(g.context.doGet().icoon, /^https:.*png$/);
+  g.staat.icoonStuk = true; assert.equal(g.context.doGet().bestand, 'Index');
+});
+
+test('een spreadsheet van een oudere versie krijgt er kolommen bij en houdt zijn gegevens', () => {
+  const g = maakGoogle(), nieuw = ['tijdSoort', 'tijd']; g.api('bewaarHond', { klantId: 'k', naam: 'Bo', activiteitId: 'groep', vasteDagen: ['ma'], nietMet: [], notitie: 'lief', actief: true });
+  const blad = g.bladen.Honden, weg = nieuw.map((k) => blad.rijen[0].indexOf(k)); blad.rijen = blad.rijen.map((r) => r.filter((_, i) => !weg.includes(i))); g.eigenschappen.versie = '1';
+  let bo = g.api('laadAlles').honden[0]; assert.equal(bo.notitie, 'lief'); assert.equal(bo.tijd, ''); assert.equal(bo.actief, true); assert.deepEqual(blad.rijen[0].slice(-2), nieuw);
+  g.api('bewaarHond', { ...bo, tijdSoort: 'voor', tijd: '10:00' }); bo = g.api('laadAlles').honden[0]; assert.deepEqual([bo.tijdSoort, bo.tijd, bo.notitie, bo.vasteDagen], ['voor', '10:00', 'lief', ['ma']]);
+  assert.equal(blad.rijen[0].length, new Set(blad.rijen[0]).size, 'geen dubbele kolommen');
+});
+
+test('een week in één keer laden, en een route weer helemaal weghalen', () => {
+  const g = maakGoogle(), plan = { start: '09:00', blokken: [{ id: 'b1', type: 'prive', activiteitId: 'sporten', minuten: 60 }] };
+  g.api('bewaarDag', '2027-01-05', plan); g.api('vinkAf', '2027-01-06', 'b2', [{ datum: '2027-01-06', blokId: 'b2', hond: 'Bo', status: 'mee', minuten: 60 }]);
+  const w = g.api('laadDagen', ['2027-01-04', '2027-01-05', '2027-01-06']); assert.equal(w['2027-01-04'].plan, null); assert.deepEqual(w['2027-01-05'].plan, plan); assert.equal(w['2027-01-06'].wandelingen.length, 1);
+  g.api('bewaarDag', '2027-01-05', null); assert.equal(g.api('laadDag', '2027-01-05').plan, null); assert.deepEqual(g.api('laadMomenten'), []); g.api('laadMaand', '2027-01');
+});
